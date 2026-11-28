@@ -67,6 +67,9 @@ export interface ContainerConfig {
     // bounds the rate; this bounds the total.
     readonly maxOwnedOrganizations: number;
   };
+  // Keys saved on the platform Settings page are sealed under this; without it, that page
+  // saves models and limits only. See packages/composition/docs/reference/settings.md.
+  readonly settings?: { readonly secretKey?: string };
   // Not optional: with `requireEmailVerification` on, a container that cannot send is
   // one whose sign-ups never complete. SMTP, so swapping vendors is this URL.
   readonly email: {

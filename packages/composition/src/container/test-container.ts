@@ -29,11 +29,13 @@ import {
   StubEmbeddingProvider,
   StubMailRenderer,
   StubMarkdownRenderer,
+  StubSecretCipher,
   StubSessionResolver,
 } from "../fake/index.js";
 import {
   type ActivityLogger,
   type AssistantModel,
+  AssistantModelResolver,
   Authorizer,
   type CacheStore,
   type CapabilityInvalidator,
@@ -59,6 +61,7 @@ import {
   type RealtimeSubscriber,
   type RelayedActivityStore,
   SERVER_CATALOG,
+  type SecretCipher,
   type SessionGateway,
   type SessionResolver,
   type ShardingStrategy,
@@ -79,7 +82,10 @@ import { OrganizationShardingStrategy } from "../shard/index.js";
 export interface TestPorts {
   readonly activity: ActivityLogger;
   readonly assistantModel: AssistantModel;
+  // Off by default, as provider `none` is: a spec that wants answers passes `fake` limits.
+  readonly assistantModels: AssistantModelResolver;
   readonly relayedActivity: RelayedActivityStore;
+  readonly secretCipher: SecretCipher;
   readonly cache: CacheStore;
   readonly rateLimits: RateLimitStore;
   readonly capabilities: CapabilityInvalidator;
@@ -144,7 +150,16 @@ export class TestContainer {
 
       activity: overrides.activity ?? new RecordingActivityLogger(),
       assistantModel: overrides.assistantModel ?? new ScriptedAssistantModel(),
+      assistantModels:
+        overrides.assistantModels ??
+        AssistantModelResolver.fixed({
+          model: overrides.assistantModel ?? null,
+          maxOutputTokens: 1_024,
+          orgDailyTokens: 0,
+          activePerUser: 2,
+        }),
       relayedActivity: overrides.relayedActivity ?? new RecordingRelayedActivityStore(),
+      secretCipher: overrides.secretCipher ?? new StubSecretCipher(),
       cache: overrides.cache ?? new InMemoryCacheStore(),
       rateLimits: overrides.rateLimits ?? new InMemoryRateLimitStore(),
       capabilities: overrides.capabilities ?? new RecordingCapabilityInvalidator(),

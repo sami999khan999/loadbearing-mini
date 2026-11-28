@@ -3,10 +3,12 @@ import {
   ActivityRelaySubscriber,
   AddConversationMemberUseCase,
   AdjustEntitlementUseCase,
+  AesGcmSecretCipher,
+  type AiSearchModeResolver,
   ApiKeyResolver,
   AssignPlanUseCase,
   AssistantBudget,
-  type AssistantModel,
+  type AssistantModelResolver,
   AssistantRetrieval,
   AuthFactory,
   type AuthInstance,
@@ -16,7 +18,6 @@ import {
   BullMqQueuePublisher,
   type CacheStore,
   CancelAssistantAnswerUseCase,
-  CannedAssistantModel,
   CapabilityCache,
   CapabilitySet,
   ChangeMemberRoleUseCase,
@@ -46,6 +47,7 @@ import {
   DeliverNotificationUseCase,
   DenyAccountPermissionUseCase,
   DenyPermissionOverrideUseCase,
+  type DeploymentSettings,
   DocAccess,
   DocCache,
   DocFeaturePolicy,
@@ -65,8 +67,6 @@ import {
   FailStaleAssistantAnswersUseCase,
   FindAccountUseCase,
   FlagCache,
-  GeminiAssistantModel,
-  GeminiEmbeddingProvider,
   GenerateAssistantAnswerUseCase,
   GetAssistantThreadUseCase,
   GetAssistantUsageUseCase,
@@ -78,6 +78,7 @@ import {
   GetEntitlementUseCase,
   GetNotificationPreferencesUseCase,
   GetOrganizationEntitlementUseCase,
+  GetPlatformSettingsUseCase,
   GetPushKeyUseCase,
   GrantPermissionOverrideUseCase,
   GrantPermissionUseCase,
@@ -128,8 +129,6 @@ import {
   MoveDocPageUseCase,
   NotificationSubscriber,
   NullMembershipEnroller,
-  OpenAiAssistantModel,
-  OpenAiEmbeddingProvider,
   OpenAttachmentUseCase,
   OpenDocImageUseCase,
   type OrganizationFounder,
@@ -171,6 +170,7 @@ import {
   PgPersonalOrganizationEnroller,
   PgPlatformPolicyRepository,
   PgPlatformReader,
+  PgPlatformSettingsRepository,
   PgPushSubscriptionRepository,
   PgRoleRepository,
   PgShardMapReader,
@@ -181,6 +181,7 @@ import {
   PgVectorStore,
   type PlatformPolicyRepository,
   type PlatformReader,
+  PlatformSettingsResolver,
   PreviewDocPageUseCase,
   Principal,
   PrincipalBuilder,
@@ -215,6 +216,7 @@ import {
   type ReplicaHealth,
   RequestAttachmentUploadUseCase,
   ResendInvitationUseCase,
+  ResetPlatformSettingsUseCase,
   RestoreDocRevisionUseCase,
   RevokeApiKeyUseCase,
   RevokeDocGrantUseCase,
@@ -225,10 +227,10 @@ import {
   SaveDocGrantUseCase,
   SaveDocPageUseCase,
   SavePlanUseCase,
+  SavePlatformSettingsUseCase,
   SERVER_CATALOG,
   SearchDocsUseCase,
   SearchDocumentsUseCase,
-  type SearchMode,
   SearchPlatformDocsUseCase,
   SendAssistantQuestionUseCase,
   SendMailUseCase,
@@ -275,6 +277,7 @@ import {
   QueuedInvitationMailer,
   QueuedMailPublisher,
 } from "../mail/index.js";
+import { ProviderAssistantModelResolver, ProviderSearchModeResolver } from "../provider/index.js";
 import { ContentPushRenderer } from "../push/index.js";
 import { OrganizationShardingStrategy } from "../shard/index.js";
 import type { ContainerConfig } from "./container.config.js";
@@ -336,6 +339,11 @@ export interface HealthReport {
 
 // The only class in the repository that knows both an abstract port and the concrete
 // class behind it. That is the entire job, and it is why a swap is one line here.
+interface GoogleSignIn {
+  readonly clientId: string;
+  readonly clientSecret: string;
+}
+
 export class Container {
   // Not configurable: the number that matters is how far behind a reader may fall before
   // a refetch is cheaper than the memory, and it is the same on every deployment.
@@ -396,12 +404,12 @@ export class Container {
   public readonly storage: StorageGateway;
   public readonly queue: QueuePublisher;
   public readonly vectors: VectorStore;
-  // How the corpus is embedded and searched, from `EMBEDDING_PROVIDER`. Built once, so no
-  // use-case names a vendor or asks which one it was handed.
-  public readonly searchMode: SearchMode;
-  // Null when `ASSISTANT_PROVIDER` is `none` or unset: the assistant is off, and nothing
-  // that reaches for it may assume otherwise. Read through `hasAssistant` / `assistantModel`.
-  private readonly chatModel: AssistantModel | null;
+  // `.env` with the platform Settings page's rows over it, re-read at most once a minute.
+  public readonly platformSettings: PlatformSettingsResolver;
+  // The embedding provider and chat model in force now, rebuilt when the settings change.
+  // No use-case names a vendor or holds the one the process booted with.
+  public readonly searchModes: AiSearchModeResolver;
+  public readonly assistantModels: AssistantModelResolver;
   // The one way onto the embedding queue, for a person's index request and for the Docs
   // index alike. Built before the subscribers, which need it.
   private readonly documentIndex: DocumentIndexPublisher;
@@ -442,7 +450,10 @@ export class Container {
   public readonly partitionArchive: PartitionArchiveGateway;
 
   // ── auth, absent in a process that never authenticates ────
-  private readonly authInstance: AuthInstance | undefined;
+  // Replaced by `currentAuth()` when the Google pair on the Settings page changes.
+  private authInstance: AuthInstance | undefined;
+  private readonly authFactory: ((google: GoogleSignIn | null) => AuthInstance) | undefined;
+  private authGoogleKey = "";
   private readonly sessionResolver: SessionResolver | undefined;
   private readonly principalBuilder: PrincipalBuilder | undefined;
   public readonly capabilities: CapabilityCache;
@@ -489,8 +500,8 @@ export class Container {
     readonly pushSubscribe: SubscribePushUseCase;
     readonly pushUnsubscribe: UnsubscribePushUseCase;
   };
-  // `generate` is null without a model: the worker registers no `assistant` lane then, and
-  // `send` answers NOT_FOUND. The rest read what an earlier deploy with a model wrote.
+  // Always built: provider `none`, from `.env` or the Settings page, makes `send` answer
+  // NOT_FOUND and settles any queued answer `failed`, so the lane is harmless when idle.
   public readonly assistant: {
     readonly list: ListAssistantThreadsUseCase;
     readonly get: GetAssistantThreadUseCase;
@@ -499,7 +510,7 @@ export class Container {
     readonly rename: RenameAssistantThreadUseCase;
     readonly remove: DeleteAssistantThreadUseCase;
     readonly stream: StreamAssistantAnswerUseCase;
-    readonly generate: GenerateAssistantAnswerUseCase | null;
+    readonly generate: GenerateAssistantAnswerUseCase;
     readonly failStale: FailStaleAssistantAnswersUseCase;
     readonly usage: GetAssistantUsageUseCase;
   };
@@ -557,6 +568,9 @@ export class Container {
     readonly switchModule: SwitchModuleUseCase;
     readonly updateFlag: UpdateFlagUseCase;
     readonly updateFlagTarget: UpdateFlagTargetUseCase;
+    readonly getSettings: GetPlatformSettingsUseCase;
+    readonly saveSettings: SavePlatformSettingsUseCase;
+    readonly resetSettings: ResetPlatformSettingsUseCase;
   };
   // Bucket-shaped policy, beside the object-shaped `storage`. The worker's daily
   // reconcile is its only reader.
@@ -781,8 +795,29 @@ export class Container {
     // Each reads a `driver` rather than naming a class: the alternative is named in a
     // switch a compiler checks, not in a document.
     this.vectors = Container.buildVectorStore(config, this.cluster, this.transactions, this.shards);
-    this.searchMode = Container.buildSearchMode(config.embedding, this.logger);
-    this.chatModel = Container.buildAssistantModel(config.assistant, this.logger);
+    const platformSettings = new PgPlatformSettingsRepository(
+      this.cluster,
+      this.transactions,
+      this.shards,
+    );
+    const settingsCipher = config.settings?.secretKey
+      ? new AesGcmSecretCipher(config.settings.secretKey)
+      : null;
+    this.platformSettings = new PlatformSettingsResolver(
+      platformSettings,
+      settingsCipher,
+      Container.deploymentSettings(config),
+    );
+    this.searchModes = new ProviderSearchModeResolver(
+      this.platformSettings,
+      this.logger,
+      config.embedding.dimensions,
+    );
+    this.assistantModels = new ProviderAssistantModelResolver(
+      this.platformSettings,
+      this.logger,
+      config.assistant?.fakeDelayMs ?? 0,
+    );
 
     // The only catalog carrying the `email` namespace the worker's digests read. A
     // client bundle cannot reach it.
@@ -1132,6 +1167,19 @@ export class Container {
         this.invitationClaimer,
       );
 
+      const { google: envGoogle, ...authConfig } = config.auth;
+      this.authFactory = (google) =>
+        AuthFactory.create(
+          google ? { ...authConfig, google } : authConfig,
+          this.database,
+          this.cache,
+          this.memberships,
+          membershipEnroller,
+          new QueuedAuthMailer(this.mailPublisher),
+          this.invitationClaimer,
+          this.organizationFounder,
+        );
+      this.authGoogleKey = Container.googleKey(envGoogle ?? null);
       this.authInstance = AuthFactory.create(
         config.auth,
         this.database,
@@ -1430,6 +1478,27 @@ export class Container {
         this.activity,
         this.catalogUnitOfWork,
       ),
+      getSettings: new GetPlatformSettingsUseCase(this.authorizer, this.platformSettings),
+      saveSettings: new SavePlatformSettingsUseCase(
+        this.authorizer,
+        platformSettings,
+        settingsCipher,
+        this.platformSettings,
+        this.platform,
+        this.activity,
+        this.catalogUnitOfWork,
+        this.clock,
+        this.queuePublisher,
+        this.organizations,
+      ),
+      resetSettings: new ResetPlatformSettingsUseCase(
+        this.authorizer,
+        platformSettings,
+        this.platformSettings,
+        this.platform,
+        this.activity,
+        this.catalogUnitOfWork,
+      ),
     };
 
     const overrideRepository = new PgPermissionOverrideRepository(
@@ -1511,7 +1580,7 @@ export class Container {
     const indexText = new IndexTextStage(this.storage);
     const indexDocument = new IndexDocumentUseCase(
       this.authorizer,
-      this.searchMode,
+      this.searchModes,
       this.vectors,
       this.activity,
       this.routedUnitOfWork,
@@ -1530,7 +1599,7 @@ export class Container {
       ),
       searchDocuments: new SearchDocumentsUseCase(
         this.authorizer,
-        this.searchMode,
+        this.searchModes,
         this.vectors,
         this.activity,
         this.routedUnitOfWork,
@@ -1538,13 +1607,13 @@ export class Container {
       // The worker's, off `pnpm ops ai-reindex`: every chunk another model wrote, re-embedded.
       reembed: new ReembedChunksUseCase(
         this.authorizer,
-        this.searchMode,
+        this.searchModes,
         this.vectors,
         this.routedUnitOfWork,
       ),
     };
 
-    this.assistant = this.buildAssistant(config.assistant, entitlements);
+    this.assistant = this.buildAssistant(entitlements);
   }
 
   // Three modes, each wrapped so an invited address joins the organization that invited
@@ -1586,6 +1655,34 @@ export class Container {
     return this.authInstance;
   }
 
+  // The instance `/api/auth/*` serves, rebuilt when the Settings page changes the Google
+  // pair. Sessions live in Postgres under `AUTH_SECRET`, so every instance reads the same ones.
+  public async currentAuth(): Promise<AuthInstance> {
+    const google = await this.googleSignIn();
+    const key = Container.googleKey(google);
+    if (this.authFactory && key !== this.authGoogleKey) {
+      this.authInstance = this.authFactory(google);
+      this.authGoogleKey = key;
+    }
+    return this.auth;
+  }
+
+  // Whether the sign-in page shows the Google button: both halves, from either source.
+  public async googleSignInEnabled(): Promise<boolean> {
+    return (await this.googleSignIn()) !== null;
+  }
+
+  private async googleSignIn(): Promise<GoogleSignIn | null> {
+    const { clientId, clientSecret } = (await this.platformSettings.current()).googleAuth;
+    return clientId.value && clientSecret.value
+      ? { clientId: clientId.value, clientSecret: clientSecret.value }
+      : null;
+  }
+
+  private static googleKey(google: GoogleSignIn | null): string {
+    return google ? `${google.clientId}\n${google.clientSecret}` : "";
+  }
+
   public get apiKey(): ApiKeyUseCases {
     if (!this.apiKeyUseCases) {
       throw new Error("This container was built without an auth config.");
@@ -1619,15 +1716,6 @@ export class Container {
       throw new Error("This container was built without an auth config.");
     }
     return this.principalBuilder;
-  }
-
-  public get assistantModel(): AssistantModel {
-    if (!this.chatModel) throw new Error("This container was built without an assistant model.");
-    return this.chatModel;
-  }
-
-  public get hasAssistant(): boolean {
-    return this.chatModel !== null;
   }
 
   // **The one place a request or a job is placed.** Both run once, here, so
@@ -1810,7 +1898,7 @@ export class Container {
     const grants = new PgDocGrantRepository(this.cluster, this.transactions, this.shards);
     const access = new DocAccess(grants, this.cache);
     const features = new DocFeaturePolicy(this.flags, entitlements, this.cache);
-    const search = new DocSearch(pages, cache, features, this.searchMode, this.vectors);
+    const search = new DocSearch(pages, cache, features, this.searchModes, this.vectors);
     const images = new DocImageSweep(this.storage);
     const auth = this.authorizer;
     const uow = this.routedUnitOfWork;
@@ -1921,10 +2009,7 @@ export class Container {
 
   // Its own method for the reason `buildDoc` is: eleven collaborators, and the retrieval
   // reads Docs through the same search and policy the palette does.
-  private buildAssistant(
-    config: ContainerConfig["assistant"],
-    entitlements: PgEntitlementRepository,
-  ): Container["assistant"] {
+  private buildAssistant(entitlements: PgEntitlementRepository): Container["assistant"] {
     const threads = new PgAssistantThreadRepository(this.cluster, this.transactions, this.shards);
     const messages = new PgAssistantMessageRepository(this.cluster, this.transactions, this.shards);
     const usage = new PgAssistantUsageRepository(this.cluster, this.transactions, this.shards);
@@ -1933,7 +2018,7 @@ export class Container {
     const budget = new AssistantBudget(
       new RedisAssistantBudgetStore(this.redis.queueClient()),
       this.clock,
-      config?.orgDailyTokens ?? 0,
+      this.assistantModels,
     );
     const stream = new RedisAssistantStreamPublisher(this.redis.assistantClient());
     // Resolved on the first stream, so a process that never streams an answer dials nothing.
@@ -1949,7 +2034,7 @@ export class Container {
       this.doc.cache,
       new DocFeaturePolicy(this.flags, entitlements, this.cache),
       this.vectors,
-      this.searchMode,
+      this.searchModes,
     );
     const auth = this.authorizer;
     const uow = this.routedUnitOfWork;
@@ -1966,10 +2051,7 @@ export class Container {
         this.activity,
         uow,
         this.clock,
-        {
-          activePerUser: config?.activePerUser ?? Container.ASSISTANT_ACTIVE_PER_USER,
-          enabled: this.chatModel !== null,
-        },
+        this.assistantModels,
       ),
       cancel: new CancelAssistantAnswerUseCase(auth, threads, messages, stream),
       rename: new RenameAssistantThreadUseCase(auth, threads, this.realtime, this.clock),
@@ -1983,102 +2065,49 @@ export class Container {
         this.clock,
       ),
       stream: new StreamAssistantAnswerUseCase(auth, threads, messages, retrieval, subscriber),
-      generate: this.chatModel
-        ? new GenerateAssistantAnswerUseCase(
-            threads,
-            messages,
-            usage,
-            this.tenantMemberships,
-            capabilities,
-            retrieval,
-            this.chatModel,
-            stream,
-            this.realtime,
-            budget,
-            uow,
-            this.clock,
-            config?.maxOutputTokens ?? Container.ASSISTANT_MAX_OUTPUT_TOKENS,
-          )
-        : null,
+      generate: new GenerateAssistantAnswerUseCase(
+        threads,
+        messages,
+        usage,
+        this.tenantMemberships,
+        capabilities,
+        retrieval,
+        this.assistantModels,
+        stream,
+        this.realtime,
+        budget,
+        uow,
+        this.clock,
+      ),
       failStale: new FailStaleAssistantAnswersUseCase(messages, this.clock),
-      usage: new GetAssistantUsageUseCase(auth, usage, this.clock, config?.orgDailyTokens ?? 0),
+      usage: new GetAssistantUsageUseCase(auth, usage, this.clock, this.assistantModels),
     };
   }
 
-  // A `case` per provider, the compiler checking every one. OpenRouter is OpenAI's wire at
-  // another endpoint, so it is the same adapter; the default models are each one's small one.
-  private static buildAssistantModel(
-    config: ContainerConfig["assistant"],
-    logger: Logger,
-  ): AssistantModel | null {
-    if (!config) return null;
-    const key = config.apiKey ?? "";
-    switch (config.provider) {
-      case "none":
-        return null;
-      case "fake":
-        return new CannedAssistantModel({ delayMs: config.fakeDelayMs ?? 0 });
-      case "openai":
-        return new OpenAiAssistantModel(
-          {
-            apiKey: key,
-            model: config.model ?? "gpt-4.1-mini",
-            ...(config.endpoint ? { endpoint: config.endpoint } : {}),
-          },
-          logger,
-        );
-      case "openrouter":
-        return new OpenAiAssistantModel(
-          {
-            apiKey: key,
-            model: config.model ?? "openai/gpt-4.1-mini",
-            endpoint: config.endpoint ?? "https://openrouter.ai/api/v1",
-          },
-          logger,
-        );
-      case "gemini":
-        return new GeminiAssistantModel(
-          {
-            apiKey: key,
-            model: config.model ?? "gemini-2.5-flash",
-            ...(config.endpoint ? { endpoint: config.endpoint } : {}),
-          },
-          logger,
-        );
-    }
-  }
-
-  // The one place a vendor is chosen, as a `case` the compiler checks. The default models
-  // are each vendor's current small embedding model; both are cut to `dimensions`.
-  private static buildSearchMode(config: ContainerConfig["embedding"], logger: Logger): SearchMode {
-    switch (config.provider) {
-      case "none":
-        return { kind: "lexical" };
-      case "openai":
-        return {
-          kind: "semantic",
-          provider: new OpenAiEmbeddingProvider(
-            {
-              apiKey: config.apiKey ?? "",
-              model: config.model ?? "text-embedding-3-small",
-              dimensions: config.dimensions,
-            },
-            logger,
-          ),
-        };
-      case "gemini":
-        return {
-          kind: "semantic",
-          provider: new GeminiEmbeddingProvider(
-            {
-              apiKey: config.apiKey ?? "",
-              model: config.model ?? "gemini-embedding-001",
-              dimensions: config.dimensions,
-            },
-            logger,
-          ),
-        };
-    }
+  // What `.env` and the code defaults give, before the platform Settings page has a say.
+  private static deploymentSettings(config: ContainerConfig): DeploymentSettings {
+    const a = config.assistant;
+    const google = config.auth?.google;
+    return {
+      assistant: {
+        provider: a?.provider ?? "none",
+        apiKey: a?.apiKey ?? null,
+        model: a?.model ?? null,
+        endpoint: a?.endpoint ?? null,
+        maxOutputTokens: a?.maxOutputTokens ?? Container.ASSISTANT_MAX_OUTPUT_TOKENS,
+        orgDailyTokens: a?.orgDailyTokens ?? 0,
+        activePerUser: a?.activePerUser ?? Container.ASSISTANT_ACTIVE_PER_USER,
+      },
+      embedding: {
+        provider: config.embedding.provider,
+        apiKey: config.embedding.apiKey ?? null,
+        model: config.embedding.model ?? null,
+      },
+      googleAuth: {
+        clientId: google?.clientId ?? null,
+        clientSecret: google?.clientSecret ?? null,
+      },
+    };
   }
 
   // A static, so adopting a dedicated vector store is a `case` the compiler checks. The

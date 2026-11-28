@@ -32,12 +32,13 @@ the build; `VECTOR_DRIVER` has one value, written as a union on purpose.
 ### The embedding vendor is a `SearchMode`, not an optional field
 
 ```ts
-this.searchMode = Container.buildSearchMode(config.embedding, this.logger);
+const mode = await this.modes.current(); // an AiSearchModeResolver, asked per call
 ```
 
 `none` gives `{ kind: "lexical" }`; `openai`/`gemini` give `{ kind: "semantic", provider }`. **A tagged
-value, not a maybe-missing provider** — callers must read `kind`, so "no key" is a compiler-forced branch;
-the same `never`-defaulted `switch`. See
+value, not a maybe-missing provider** — callers must read `kind`, so "no key" is a compiler-forced branch.
+`ProviderFactory.searchMode` is the one `switch`. It is resolved per call, not held, because the platform
+Settings page can change the provider without a restart ([settings](settings.md)). See
 [`infrastructure/docs/reference/embedding.md`](../../../infrastructure/docs/reference/embedding.md).
 
 ## 2. Never build request-scoped state into the container

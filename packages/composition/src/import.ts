@@ -7,12 +7,14 @@ export {
   ActivityRelaySubscriber,
   AddConversationMemberUseCase,
   AdjustEntitlementUseCase,
+  AiSearchModeResolver,
   type ArchivedObject,
   type ArchivedPartition,
   AssignPlanUseCase,
   AssistantBudget,
   type AssistantDelta,
   AssistantModel,
+  AssistantModelResolver,
   type AssistantRequest,
   AssistantRetrieval,
   Authorizer,
@@ -45,6 +47,7 @@ export {
   DeliverNotificationUseCase,
   DenyAccountPermissionUseCase,
   DenyPermissionOverrideUseCase,
+  type DeploymentSettings,
   DocAccess,
   DocCache,
   DocFeaturePolicy,
@@ -83,6 +86,7 @@ export {
   GetEntitlementUseCase,
   GetNotificationPreferencesUseCase,
   GetOrganizationEntitlementUseCase,
+  GetPlatformSettingsUseCase,
   GetPushKeyUseCase,
   GrantPermissionOverrideUseCase,
   GrantPermissionUseCase,
@@ -144,6 +148,7 @@ export {
   type PlatformPolicyRecord,
   PlatformPolicyRepository,
   PlatformReader,
+  PlatformSettingsResolver,
   type PlatformStatus,
   PresenceReader,
   type PresignedPost,
@@ -182,6 +187,8 @@ export {
   RequestAttachmentUploadUseCase,
   type RequestHeaders,
   ResendInvitationUseCase,
+  ResetPlatformSettingsUseCase,
+  type ResolvedAssistant,
   type ResolvedSession,
   RestoreDocRevisionUseCase,
   RetentionRules,
@@ -194,11 +201,13 @@ export {
   SaveDocGrantUseCase,
   SaveDocPageUseCase,
   SavePlanUseCase,
+  SavePlatformSettingsUseCase,
   SearchDocsUseCase,
   SearchDocumentsUseCase,
   type SearchHit,
   type SearchMode,
   SearchPlatformDocsUseCase,
+  SecretCipher,
   SendAssistantQuestionUseCase,
   SendMailUseCase,
   SendMessageUseCase,
@@ -271,12 +280,13 @@ export {
 } from "@loadbearing/content";
 
 // ── @loadbearing/contracts ─────────────────────────────────────────────
-// Only the branded ids two port signatures name, without which `test-container.ts`
-// cannot override them.
+// Branded ids port signatures name, and the provider unions `ProviderFactory` switches on.
 export type {
+  AssistantProviderName,
   DomainEvent,
   DomainEventInput,
   DomainEventName,
+  EmbeddingProviderName,
   GoalId,
   MailTemplateKey,
   MailTemplateParams,
@@ -296,6 +306,7 @@ export { ConflictError, NotFoundError } from "@loadbearing/errors";
 // Every concrete adapter, Postgres included — one block, because one package holds the
 // whole outside-world side of the ports below.
 export {
+  AesGcmSecretCipher,
   BullMqQueuePublisher,
   CannedAssistantModel,
   Database,
@@ -339,6 +350,7 @@ export {
   PgPersonalOrganizationEnroller,
   PgPlatformPolicyRepository,
   PgPlatformReader,
+  PgPlatformSettingsRepository,
   PgPushSubscriptionRepository,
   PgRoleRepository,
   PgShardMapReader,

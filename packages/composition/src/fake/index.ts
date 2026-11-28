@@ -39,4 +39,5 @@ export { ScriptedAssistantModel } from "./scripted-assistant.model.js";
 export { StubEmbeddingProvider } from "./stub-embedding.provider.js";
 export { StubMailRenderer } from "./stub-mail.renderer.js";
 export { StubMarkdownRenderer } from "./stub-markdown.renderer.js";
+export { StubSecretCipher } from "./stub-secret.cipher.js";
 export { StubSessionResolver } from "./stub-session.resolver.js";

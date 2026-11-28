@@ -1,5 +1,5 @@
 {
   "title": "Reference",
   "description": "One page per export with reasoning that outgrew a two-line comment",
-  "pages": ["container", "mail-pipeline", "test-container"]
+  "pages": ["container", "mail-pipeline", "settings", "test-container"]
 }

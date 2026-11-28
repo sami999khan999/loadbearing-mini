@@ -37,6 +37,7 @@ describe("TestContainer", () => {
     expect(Object.keys(harness).sort()).toEqual([
       "activity",
       "assistantModel",
+      "assistantModels",
       "authorizer",
       "cache",
       "capabilities",
@@ -62,6 +63,7 @@ describe("TestContainer", () => {
       "realtime",
       "realtimeSubscriber",
       "relayedActivity",
+      "secretCipher",
       "sessions",
       "shardResolver",
       "sharding",
