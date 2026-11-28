@@ -22,6 +22,7 @@ import {
   ORG,
   principal,
   Realtime,
+  resolved,
   Stream,
   THREAD,
   Threads,
@@ -38,7 +39,7 @@ const found: AssistantRetrieved = {
 };
 
 const build = (
-  model: Model,
+  model: Model | null,
   options: {
     readonly member?: boolean;
     readonly keys?: Parameters<typeof caps>[0];
@@ -46,6 +47,7 @@ const build = (
   } = {},
 ) => {
   const time = clock();
+  const assistant = resolved({ model });
   const messages = new Messages(
     turn(),
     turn({
@@ -84,13 +86,12 @@ const build = (
     members,
     capabilities,
     retrieval,
-    model,
+    assistant,
     stream as never,
     realtime,
-    new AssistantBudget(budget, time, 0),
+    new AssistantBudget(budget, time, assistant),
     new Direct(),
     time,
-    256,
   );
   const answer = () => messages.rows.find((row) => row.id === ANSWER);
   return { useCase, messages, threads, usage, stream, realtime, budget, asked, time, answer };
@@ -161,6 +162,16 @@ describe("GenerateAssistantAnswerUseCase", () => {
       "failed",
     );
     expect(model.requests).toHaveLength(0);
+  });
+
+  // Provider `none` saved on the platform page after the question was queued.
+  it("fails without retrieving when the assistant was switched off since asking", async () => {
+    const harness = build(null);
+
+    expect(await harness.useCase.execute(system, JOB)).toBe("failed");
+    expect(harness.asked).toEqual([]);
+    expect(harness.usage.rows).toHaveLength(0);
+    expect(harness.answer()?.model).toBeNull();
   });
 
   it("stops at the next check once a stop is requested, and keeps what had streamed", async () => {

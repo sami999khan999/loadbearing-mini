@@ -45,6 +45,7 @@ export {
   StubEmbeddingProvider,
   StubMailRenderer,
   StubMarkdownRenderer,
+  StubSecretCipher,
   StubSessionResolver,
 } from "./fake/index.js";
 // `TestHarness.clock` is one, so a consumer naming that type needs it — and a spec that

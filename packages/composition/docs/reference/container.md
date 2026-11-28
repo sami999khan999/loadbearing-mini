@@ -32,12 +32,13 @@ the build; `VECTOR_DRIVER` has one value, written as a union on purpose.
 ### The embedding vendor is a `SearchMode`, not an optional field
 
 ```ts
-this.searchMode = Container.buildSearchMode(config.embedding, this.logger);
+const mode = await this.modes.current(); // an AiSearchModeResolver, asked per call
 ```
 
 `none` gives `{ kind: "lexical" }`; `openai`/`gemini` give `{ kind: "semantic", provider }`. **A tagged
-value, not a maybe-missing provider** — callers must read `kind`, so "no key" is a compiler-forced branch;
-the same `never`-defaulted `switch`. See
+value, not a maybe-missing provider** — callers must read `kind`, so "no key" is a compiler-forced branch.
+`ProviderFactory.searchMode` is the one `switch`. It is resolved per call, not held, because the platform
+Settings page can change the provider without a restart ([settings](settings.md)). See
 [`infrastructure/docs/reference/embedding.md`](../../../infrastructure/docs/reference/embedding.md).
 
 ## 2. Never build request-scoped state into the container
@@ -144,7 +145,7 @@ private static enroller(mode, personal, bootstrap, claimer): MembershipEnroller
 
 | `AUTH_ENROLMENT_MODE` | Adapter | Posture |
 |---|---|---|
-| `personal` | `PgPersonalOrganizationEnroller` | The default: the only mode that works against an empty database, so a fresh clone can sign up and be signed in without `pnpm db:seed` having run |
+| `personal` | `PgPersonalOrganizationEnroller` | The default: the only mode that works against an empty database, so a fresh clone can sign up and be signed in without `pnpm seed:dev` having run |
 | `bootstrap` | `PgBootstrapMembershipEnroller` | The demo and single-tenant posture |
 | `invite` | `NullMembershipEnroller` | Production: the decorator is the only door, and an address nobody invited is refused a session by `MembershipReader` |
 

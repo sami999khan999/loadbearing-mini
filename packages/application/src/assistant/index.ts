@@ -35,7 +35,6 @@ export { type AssistantUsage, GetAssistantUsageUseCase } from "./get-assistant-u
 export { ListAssistantThreadsUseCase } from "./list-assistant-threads.use-case.js";
 export { RenameAssistantThreadUseCase } from "./rename-assistant-thread.use-case.js";
 export {
-  type AssistantLimits,
   type GenerateAssistantAnswerJob,
   SendAssistantQuestionUseCase,
 } from "./send-assistant-question.use-case.js";

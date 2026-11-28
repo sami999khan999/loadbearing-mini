@@ -65,7 +65,7 @@ const Schema = z
     // A ceiling on the total, which the 5/min rate limit on `/organization/create` does
     // not give: each tenant seeds four roles and every permission the registry defines.
     AUTH_MAX_OWNED_ORGANIZATIONS: z.coerce.number().int().positive().default(10),
-    // The same slug `pnpm db:seed` creates. Unset means no enrolment at all, which is
+    // The same slug `pnpm seed:dev` creates. Unset means no enrolment at all, which is
     // the production posture and why there is no default.
     BOOTSTRAP_ORGANIZATION_SLUG: z.string().min(1).optional(),
 
@@ -80,6 +80,9 @@ const Schema = z
     // Never defaulted: an address the sending domain does not authorise bounces or lands
     // in spam, silently.
     EMAIL_FROM: z.string().min(1),
+    // 32 bytes, base64, for provider keys saved on the platform Settings page. Web and worker
+    // share it; unset, that page saves models and limits but no key.
+    SETTINGS_SECRET_KEY: z.string().min(1).optional(),
     // Web push (`26.3`): all three or none. `npx web-push generate-vapid-keys` makes the
     // pair once; changing it orphans every browser already subscribed.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
@@ -244,12 +247,6 @@ export class Env {
     return Env.parsed.AUTH_TRUSTED_ORIGINS;
   }
 
-  // Read by `session.fn.ts` and put on the session snapshot, because the sign-in page
-  // has to decide whether to render a Google button and cannot see this schema.
-  public static get googleEnabled(): boolean {
-    return Boolean(Env.parsed.GOOGLE_CLIENT_ID && Env.parsed.GOOGLE_CLIENT_SECRET);
-  }
-
   // srvx's window and a second more, so the last request it let finish has returned.
   public static get shutdownGraceMs(): number {
     return (Env.parsed.SERVER_SHUTDOWN_TIMEOUT + 1) * 1_000;
@@ -302,6 +299,7 @@ export class Env {
             : undefined,
       },
       email: { url: e.SMTP_URL, from: e.EMAIL_FROM, baseUrl: e.APP_BASE_URL },
+      ...(e.SETTINGS_SECRET_KEY ? { settings: { secretKey: e.SETTINGS_SECRET_KEY } } : {}),
       ...(e.VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY && e.VAPID_SUBJECT
         ? {
             push: {

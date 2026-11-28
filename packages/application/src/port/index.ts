@@ -7,6 +7,7 @@ export {
   type AssistantRole,
   type AssistantStopReason,
 } from "./assistant.model.js";
+export { AssistantModelResolver, type ResolvedAssistant } from "./assistant-model.resolver.js";
 export { CacheStore } from "./cache.store.js";
 export { CapabilityInvalidator } from "./capability.invalidator.js";
 export { DomainEventPublisher } from "./domain-event.publisher.js";
@@ -43,6 +44,7 @@ export { RateLimitStore } from "./rate-limit.store.js";
 export { RealtimePublisher } from "./realtime.publisher.js";
 export { RealtimeSubscriber, type SubscribeOptions } from "./realtime.subscriber.js";
 export { type RelayedActivity, RelayedActivityStore } from "./relayed-activity.store.js";
+export { SecretCipher } from "./secret.cipher.js";
 export { SessionGateway } from "./session.gateway.js";
 export {
   type RequestHeaders,

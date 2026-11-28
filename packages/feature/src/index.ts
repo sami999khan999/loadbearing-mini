@@ -146,6 +146,7 @@ export {
   PlanList,
   PlatformNav,
   type PlatformNavProps,
+  PlatformSettingsForm,
   PlatformStatusPanel,
   ReplicaSwitchPanel,
   TenantExportPanel,

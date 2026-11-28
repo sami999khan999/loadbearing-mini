@@ -6,7 +6,7 @@ import { AssistantConsumer } from "../../src/consumer/assistant.consumer.js";
 const ORG = "018f8c00-0000-7000-8000-000000000010";
 const JOB = { organizationId: ORG, threadId: "t", messageId: "m", authorId: "u" };
 
-const harness = (withModel = true) => {
+const harness = () => {
   const placedFor: string[] = [];
   const signals: AbortSignal[] = [];
   const generate = {
@@ -21,7 +21,7 @@ const harness = (withModel = true) => {
       placedFor.push(principal.organizationId);
       return work();
     },
-    assistant: { generate: withModel ? generate : null },
+    assistant: { generate },
   } as unknown as Container;
   const consumer = new AssistantConsumer(container, {} as never, 1, 60, draining.signal);
   return { consumer, generate, placedFor, signals, draining };
@@ -45,11 +45,5 @@ describe("AssistantConsumer", () => {
     expect(signals[0]?.aborted).toBe(false);
     draining.abort();
     expect(signals[0]?.aborted).toBe(true);
-  });
-
-  it("throws on a worker built without a model rather than dropping the job", async () => {
-    await expect(harness(false).consumer.handle({ data: JOB } as Job)).rejects.toThrow(
-      "without an assistant model",
-    );
   });
 });

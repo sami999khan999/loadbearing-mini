@@ -1,4 +1,4 @@
-import { ChunkSource, type SearchMode } from "../ai/index.js";
+import { type AiSearchModeResolver, ChunkSource } from "../ai/index.js";
 import type {
   DocNavNodeDto,
   DocPageId,
@@ -25,7 +25,7 @@ export class DocSearch {
     private readonly pages: DocPageRepository,
     private readonly cache: DocCache,
     private readonly features: DocFeaturePolicy,
-    private readonly mode: SearchMode,
+    private readonly modes: AiSearchModeResolver,
     private readonly vectors: VectorStore,
   ) {}
 
@@ -99,8 +99,9 @@ export class DocSearch {
     spaceIds: readonly DocSpaceId[],
     limit: number,
   ): Promise<readonly DocSearchMatch[]> {
-    if (this.mode.kind !== "semantic") return [];
-    const { provider } = this.mode;
+    const mode = await this.modes.current();
+    if (mode.kind !== "semantic") return [];
+    const { provider } = mode;
 
     try {
       const [embedding] = await provider.embed([query], "query");

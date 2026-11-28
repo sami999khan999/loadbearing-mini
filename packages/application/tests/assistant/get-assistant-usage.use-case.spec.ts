@@ -6,6 +6,7 @@ import type { AssistantUsageRepository } from "../../src/assistant/assistant-usa
 import { GetAssistantUsageUseCase } from "../../src/assistant/get-assistant-usage.use-case.js";
 import { Authorizer } from "../../src/primitive/authorizer.js";
 import { Principal } from "../../src/primitive/principal.js";
+import { resolved } from "./assistant-harness.js";
 
 const TENANT = Identifiers.organizationId.parse("018f8c00-0000-7000-8000-000000000010");
 const ACTOR = Identifiers.userId.parse("018f8c00-0000-7000-8000-000000000011");
@@ -37,7 +38,7 @@ const useCase = (usage: RecordingUsage, limit = 50_000) =>
     new Authorizer(),
     usage as unknown as AssistantUsageRepository,
     clock,
-    limit,
+    resolved({ orgDailyTokens: limit }),
   );
 
 describe("GetAssistantUsageUseCase", () => {

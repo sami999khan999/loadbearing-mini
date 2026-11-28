@@ -17,7 +17,7 @@ import { ListAssistantThreadsUseCase } from "../../src/assistant/list-assistant-
 import { RenameAssistantThreadUseCase } from "../../src/assistant/rename-assistant-thread.use-case.js";
 import { SendAssistantQuestionUseCase } from "../../src/assistant/send-assistant-question.use-case.js";
 import { StreamAssistantAnswerUseCase } from "../../src/assistant/stream-assistant-answer.use-case.js";
-import type { RealtimePublisher } from "../../src/port/index.js";
+import type { AssistantModel, RealtimePublisher } from "../../src/port/index.js";
 import { QueueName, RealtimeChannels } from "../../src/primitive/index.js";
 import {
   Activity,
@@ -32,6 +32,7 @@ import {
   principal,
   QUESTION,
   Queue,
+  resolved,
   Stream,
   THREAD,
   Threads,
@@ -51,16 +52,22 @@ const send = (
   const queue = new Queue();
   const activity = new Activity();
   const budget = new Budget();
+  // Disabled is no model, as provider `none` resolves; any model object stands for enabled.
+  const limits = resolved({
+    model: options.enabled === false ? null : ({} as AssistantModel),
+    activePerUser: options.activePerUser ?? 2,
+    orgDailyTokens: options.dailyTokens ?? 0,
+  });
   const useCase = new SendAssistantQuestionUseCase(
     authorizer,
     threads,
     messages,
-    new AssistantBudget(budget, clock(), options.dailyTokens ?? 0),
+    new AssistantBudget(budget, clock(), limits),
     queue,
     activity,
     new Direct(),
     clock(),
-    { activePerUser: options.activePerUser ?? 2, enabled: options.enabled ?? true },
+    limits,
   );
   return { useCase, threads, messages, queue, activity, budget };
 };

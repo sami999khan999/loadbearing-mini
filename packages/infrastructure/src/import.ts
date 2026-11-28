@@ -4,8 +4,18 @@
 // ── node ─────────────────────────────────────────────────────────────────────
 export { AsyncLocalStorage } from "node:async_hooks";
 export { Buffer } from "node:buffer";
-export { createHash, type Hash } from "node:crypto";
+// The docs seed reads the repository's trees and asks git where its forge is.
+export { execSync } from "node:child_process";
+export {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  type Hash,
+  randomBytes,
+} from "node:crypto";
 export { once } from "node:events";
+export { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+export { dirname, join, posix, relative, resolve, sep } from "node:path";
 export { Readable } from "node:stream";
 export { pipeline } from "node:stream/promises";
 export { createGunzip, createGzip } from "node:zlib";
@@ -100,6 +110,7 @@ export {
   type DocSpaceRepository,
   type DocSpaceSummary,
   type DocStalePageRecord,
+  DocTree,
   type DocumentChunk,
   type DomainEventPublisher,
   type EmailMessage,
@@ -163,6 +174,8 @@ export {
   type PlatformPolicyRecord,
   type PlatformPolicyRepository,
   type PlatformReader,
+  type PlatformSettingsRecord,
+  type PlatformSettingsRepository,
   type PreferenceRecord,
   PresenceReader,
   type PresignedPost,
@@ -196,6 +209,7 @@ export {
   type RoleRecord,
   type RoleRepository,
   type SearchHit,
+  SecretCipher,
   Shard,
   type ShardKey,
   type ShardMapReader,
@@ -258,6 +272,7 @@ export {
   type NotificationKind,
   type OrganizationId,
   type PaginationQuery,
+  type PlatformSettingsGroup,
   RealtimeContract,
   type RealtimeMessage,
   type RoleId,
@@ -265,7 +280,7 @@ export {
 } from "@loadbearing/contracts";
 
 // ── @loadbearing/core ────────────────────────────────────────────────────────
-export { type Clock, ServerOnly, Token, Uuid } from "@loadbearing/core";
+export { type Clock, ServerOnly, SystemClock, Token, Uuid } from "@loadbearing/core";
 
 // ── @loadbearing/errors ──────────────────────────────────────────────────────
 export {

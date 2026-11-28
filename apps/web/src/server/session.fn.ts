@@ -1,17 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { Env } from "~/env.js";
 import { CapabilitySet, FlagRegistry, type OrganizationId, type UserId } from "~/import.js";
 import type { SessionSnapshot } from "~/store/session.store.js";
 import { container } from "./container.js";
 
-// Not a module constant any more: `googleEnabled` is read from the environment, and
-// freezing it at module load would be correct but would hide where it comes from.
-const anonymous = (): SessionSnapshot => ({
+// `googleEnabled` follows `.env` and the platform Settings page, so it is asked per request.
+const anonymous = async (): Promise<SessionSnapshot> => ({
   user: null,
   capabilities: CapabilitySet.empty().toJSON(),
   isPlatformOrganization: false,
-  googleEnabled: Env.googleEnabled,
+  googleEnabled: await container.googleSignInEnabled(),
   flags: [],
 });
 
@@ -70,7 +68,7 @@ export const fetchSession = createServerFn({ method: "GET" }).handler(
       },
       capabilities: capabilities.toJSON(),
       isPlatformOrganization: activeOrganizationId === platformOrganizationId,
-      googleEnabled: Env.googleEnabled,
+      googleEnabled: await container.googleSignInEnabled(),
       // Filtered here, on the server: the browser is never sent a flag it could not use.
       flags: flags.filter((key) => FlagRegistry.instance.isClientGating(key)),
     };

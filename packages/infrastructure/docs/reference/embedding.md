@@ -1,5 +1,5 @@
 ---
-title: embedding
+title: Embedding providers and lexical search
 description: The three ways lite searches documents — lexical with no provider, OpenAI, or Gemini — how the container picks one, what switching providers does to the corpus, and the trade-offs.
 ---
 
@@ -43,7 +43,7 @@ Every chunk records `embedding_model`, and `search` reads only the active model'
 vector is another space), so after a switch old chunks are unread until re-embedded:
 
 ```bash
-pnpm ai:reindex
+pnpm ops ai-reindex
 ```
 
 One `reembed` job per organization on the embedding queue (eight attempts with backoff; not queued

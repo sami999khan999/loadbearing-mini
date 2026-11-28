@@ -1,5 +1,5 @@
 ---
-title: assistant
+title: Assistant models
 description: The chat models behind AssistantModel — OpenAI, OpenRouter, Gemini and the canned fake — how they stream, time out, fail and are chosen, for the AI assistant (AI.1).
 ---
 
@@ -13,8 +13,9 @@ description: The chat models behind AssistantModel — OpenAI, OpenRouter, Gemin
 | `{ kind: "usage", inputTokens, outputTokens }` | once, at the end, when the provider reports it |
 | `{ kind: "stop", reason }` | once, last: `stop` finished, `length` hit the cap, `filtered` the provider's own safety stop |
 
-`ASSISTANT_PROVIDER` picks the adapter in `Container.buildAssistantModel` (a checked `switch`); `none`
-leaves `hasAssistant` false.
+`ASSISTANT_PROVIDER`, or the platform Settings page over it, picks the adapter in
+`ProviderFactory.assistantModel` (a checked `switch`); `none` resolves no model. See
+[composition's settings](../../../composition/docs/reference/settings.md).
 
 | `ASSISTANT_PROVIDER` | Adapter | Default model | Needs |
 |---|---|---|---|

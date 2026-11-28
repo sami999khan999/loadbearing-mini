@@ -1,5 +1,6 @@
 import type { DocSearchHitDto, OrganizationId } from "@loadbearing/contracts";
 import { describe, expect, it } from "vitest";
+import { AiSearchModeResolver } from "../../src/ai/ai-search-mode.resolver.js";
 import type { SearchDocumentsUseCase, SearchMode } from "../../src/ai/index.js";
 import { AssistantRetrieval } from "../../src/assistant/assistant-retrieval.js";
 import type {
@@ -78,7 +79,7 @@ const build = (
     cache,
     features,
     vectors,
-    options.mode ?? { kind: "lexical" },
+    AiSearchModeResolver.fixed(options.mode ?? { kind: "lexical" }),
   );
   return { retrieval, docQueries, documentQueries };
 };

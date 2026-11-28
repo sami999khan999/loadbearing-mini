@@ -30,14 +30,15 @@ file in the repository appears on exactly one of them.
 
 ## Reading it inside the app
 
-These pages can also be published into the app's own docs system, as one space:
+Both seeds put these pages into the app's own docs system, together with every other docs tree in
+the repository, one space per area, all in the platform organization. This guide becomes the
+`explained` space, which the platform's own staff read at `/doc/explained`.
 
 ```bash
-pnpm explained:publish <base-url> <credentials-file> <organization-id> [--audience members]
+pnpm seed:dev    # locally: the platform organization, the docs, and an admin to sign in as
+pnpm seed:prod   # on a deploy: the same, without the admin
 ```
 
-The credentials file holds two lines, `email=` and `password=`, for someone allowed to manage doc
-spaces in that organization. The default audience, `members`, makes the space readable by that
-organization's members at `/doc/explained`. In the platform organization, `--audience public` puts it
-at `/docs/explained` for anyone. Running it again only changes the pages that changed, and `--prune`
-removes pages this folder no longer has.
+Run either again after editing the docs. A re-run changes only the pages that changed and removes
+pages the trees no longer have, so an edit made in the app to one of these spaces is overwritten:
+the repository is where these pages are written.

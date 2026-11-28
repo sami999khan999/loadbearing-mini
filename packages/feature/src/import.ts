@@ -64,7 +64,9 @@ export {
   type OverrideEntityDto,
   Password,
   type PlanDto,
+  type PlatformSettingsDto,
   type RoleDto,
+  type SavePlatformSettingsInput,
 } from "@loadbearing/contracts";
 
 // ── @loadbearing/errors ──────────────────────────────────────────────────────

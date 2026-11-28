@@ -1,6 +1,6 @@
 import type { UnitOfWork, VectorStore } from "../port/index.js";
 import type { Authorizer, Principal } from "../primitive/index.js";
-import type { SearchMode } from "./ai-search-mode.js";
+import type { AiSearchModeResolver } from "./ai-search-mode.resolver.js";
 
 export interface ReembedChunksResult {
   readonly chunks: number;
@@ -14,7 +14,7 @@ export class ReembedChunksUseCase {
 
   public constructor(
     private readonly authorizer: Authorizer,
-    private readonly mode: SearchMode,
+    private readonly modes: AiSearchModeResolver,
     private readonly vectors: VectorStore,
     private readonly unitOfWork: UnitOfWork,
   ) {}
@@ -22,9 +22,10 @@ export class ReembedChunksUseCase {
   public async execute(actor: Principal): Promise<ReembedChunksResult> {
     this.authorizer.assert(actor, "ai.embedding.write");
     // Nothing to write with: lexical search reads the text, which every chunk already has.
-    if (this.mode.kind === "lexical") return { chunks: 0 };
+    const mode = await this.modes.current();
+    if (mode.kind === "lexical") return { chunks: 0 };
 
-    const { provider } = this.mode;
+    const { provider } = mode;
     let total = 0;
 
     for (;;) {

@@ -4,7 +4,7 @@
 // independent of ESLint config, cannot be silenced by an inline comment, and keeps
 // working if someone reorganises the lint setup.
 //
-// Run: pnpm check:architecture
+// Run: pnpm check architecture
 
 // @ts-check
 
@@ -27,14 +27,15 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-// `.claude` holds agent scratch space — skills, and at one point a full worktree checkout,
-// which every grep here would have counted twice. Excluded by construction, not by luck.
+// `.claude` and `.agents` hold agent config — skill pointers into docs/, and at one point a
+// full worktree checkout — which every grep here would count twice. Excluded by construction.
 const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
   ".output",
   ".git",
   ".claude",
+  ".agents",
   "migrations",
   "src-tauri",
 ]);
@@ -197,9 +198,9 @@ const ENV_EXEMPT = [
   // `auth/src/factory/auth.config.ts`, which are runtime code with a role suffix.
   /^[^/]+\.config\.(ts|mts|js|mjs)$/,
   /^(packages|apps)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
-  // Every runnable script sits above `src/`, so a folder barrel can be imported without
-  // executing one — see packages/infrastructure/seed.ts for the failure that moved them.
-  /^packages\/auth\/tables\.ts$/,
+  // Every runnable script sits in `script/`, above `src/`, so a folder barrel can be
+  // imported without executing one. §26 keeps them out of the package root.
+  /^packages\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
   // Each suite's own `env.ts`: the one file in it that reads the environment, so the
   // harness dials the ports `.env` names rather than a literal that silently drifts.
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
@@ -209,7 +210,6 @@ const ENV_EXEMPT = [
   // The production entry that forks the web workers: it sizes the pool before any app
   // code, and so before `env.ts`, has run.
   /^apps\/web\/cluster\.mjs$/,
-  /^packages\/infrastructure\/(ai-reindex|doc-bench|doc-rerender|migrate|partitions|platform-grant|queue-control|queue-replay|seed|shard-env|smoke)\.ts$/,
 ];
 
 assert("only `env.ts` reads `process.env`", (failures) => {
@@ -589,33 +589,27 @@ assert("the rule files route to every opinions page", (failures) => {
     failures.push("AGENTS.md points at neither docs/ai/index.md nor the rulebook contents");
   }
 
-  // CLAUDE.md `@`-imports every rule file, which is what makes the rulebook load at the
-  // start of a session instead of when an agent thinks to go looking. A rule nobody
-  // imports is the failure this whole assertion exists for, one layer up: it is routed
-  // to, it is correct, and it silently stops being loaded. Skipped when CLAUDE.md is
-  // absent — it is Claude Code's file, and deleting it is a supported choice that leaves
-  // the routers above as the only path in.
-  const claudeMd = join(ROOT, "CLAUDE.md");
+  // AGENTS.md `@`-imports every rule file — CLAUDE.md imports it (§33) — which is
+  // what makes the rulebook load at the start of a Claude Code session instead of when an
+  // agent thinks to go looking, and names every file for an agent that does not inline
+  // imports. A rule nobody imports is the failure this whole assertion exists for, one
+  // layer up: it is routed to, it is correct, and it silently stops being loaded.
+  const imported = new Set(
+    [...briefSource.matchAll(/^@(\S+\.md)\s*$/gm)].map((match) => match[1] ?? ""),
+  );
 
-  if (existsSync(claudeMd)) {
-    const claudeSource = readFileSync(claudeMd, "utf8");
-    const imported = new Set(
-      [...claudeSource.matchAll(/^@(\S+\.md)\s*$/gm)].map((match) => match[1] ?? ""),
-    );
-
-    for (const file of ruleFiles) {
-      if (file === "index.md") continue;
-      if (!imported.has(`${RULES_DIR}/${file}`)) {
-        failures.push(`CLAUDE.md does not @-import ${RULES_DIR}/${file}, so it never loads`);
-      }
+  for (const file of ruleFiles) {
+    if (file === "index.md") continue;
+    if (!imported.has(`${RULES_DIR}/${file}`)) {
+      failures.push(`AGENTS.md does not @-import ${RULES_DIR}/${file}, so it never loads`);
     }
+  }
 
-    // An import naming a moved or deleted file fails silently — Claude Code inlines
-    // nothing and says nothing, which is the same missing chapter from the other side.
-    for (const target of imported) {
-      if (!existsSync(join(ROOT, target))) {
-        failures.push(`CLAUDE.md @-imports ${target}, which does not exist`);
-      }
+  // An import naming a moved or deleted file fails silently — Claude Code inlines
+  // nothing and says nothing, which is the same missing chapter from the other side.
+  for (const target of imported) {
+    if (!existsSync(join(ROOT, target))) {
+      failures.push(`AGENTS.md @-imports ${target}, which does not exist`);
     }
   }
 
@@ -1102,7 +1096,7 @@ assert("every package with tests typechecks them", (failures) => {
 
 // ── 20 — every migration is safe on a table that already holds rows ──────────
 //
-// `pnpm db:generate` emits the unsafe form by default: `CREATE UNIQUE INDEX` over
+// `pnpm db generate` emits the unsafe form by default: `CREATE UNIQUE INDEX` over
 // whatever is there, and `ADD COLUMN ... NOT NULL` with no default. Both are correct on
 // an empty table and abort halfway through a deploy on a populated one.
 
@@ -1515,32 +1509,43 @@ assert("`.env.example` documents every key an app requires", (failures) => {
   }
 });
 
-// ── 26 — every script above `src/` is typechecked ────────────────────────────
+// ── 26 — runnable scripts live in `script/`, and `script/` is typechecked ─────────
 //
-// A runnable script at a package root is code nothing imports, so nothing but `tsc`
-// can notice when a signature under it moves. `platform-grant.ts` sat outside its own
-// `include` and called a two-argument `TransactionScope.within` that had taken three
-// for a phase — a `TypeError` at the moment somebody needed the first platform admin.
+// A package root holds its manifest, tool configs, type shims and folders. A runnable
+// script there is one more loose file nothing names the kind of: infrastructure's root had
+// grown to fifteen before they moved to `script/`, which sits above `src/` for the same
+// reason they did — a barrel must never run one.
+//
+// And nothing imports a script, so nothing but `tsc` notices when a signature under it
+// moves. `platform-grant.ts` sat outside its own `include` and called a two-argument
+// `TransactionScope.within` that had taken three — a `TypeError` at the moment somebody
+// needed the first platform admin.
 
-// `*.config.ts` is the exemption, and it is a category rather than a list: a tool config
-// is consumed by its own tool, which supplies types this `tsconfig` does not name.
-const TOOL_CONFIG = /\.config\.ts$/;
+// Categories, not a list: a tool config is consumed by its own tool, a declaration file is
+// types rather than code, and a test setup file is the test runner's config by another name.
+const ROOT_ALLOWED = /(\.config\.(ts|mts|js|mjs)|\.d\.ts|^vitest\.setup\.ts)$/;
+// The production entry that forks the web workers: an app's entry, like `main.ts`, not a
+// script anyone runs by hand.
+const ROOT_ENTRIES = new Set(["apps/web/cluster.mjs"]);
 
-assert("every script above `src/` is in its package's tsconfig", (failures) => {
+assert("runnable scripts live in `script/`, and `script/` is typechecked", (failures) => {
   const dirs = sourceDirs();
   if (dirs.length === 0) return "no packages or apps to read";
 
   for (const dir of dirs) {
-    const config = join(dir, "tsconfig.json");
-    if (!existsSync(config)) continue;
-
-    const include = readFileSync(config, "utf8");
-
     for (const file of readdirSync(dir)) {
-      if (!file.endsWith(".ts") || file.endsWith(".d.ts") || TOOL_CONFIG.test(file)) continue;
-      if (include.includes(`"${file}"`)) continue;
+      const path = rel(join(dir, file));
+      if (!/\.(ts|mts|js|mjs)$/.test(file) || ROOT_ALLOWED.test(file)) continue;
+      if (ROOT_ENTRIES.has(path) || !statSync(join(dir, file)).isFile()) continue;
+      failures.push(`${path}: a script at the package root — move it to ${rel(dir)}/script/`);
+    }
 
-      failures.push(`${rel(join(dir, file))}: not in ${rel(config)}, so nothing typechecks it`);
+    const scripts = join(dir, "script");
+    const config = join(dir, "tsconfig.json");
+    if (!existsSync(scripts) || !existsSync(config)) continue;
+    const typed = readdirSync(scripts).some((file) => file.endsWith(".ts"));
+    if (typed && !readFileSync(config, "utf8").includes('"script/**/*.ts"')) {
+      failures.push(`${rel(config)}: does not include "script/**/*.ts", so nothing typechecks it`);
     }
   }
 });
@@ -1693,7 +1698,7 @@ assert("every permission in the catalog gates a procedure", (failures) => {
 //
 // `DATABASE_SHARD_<n>_URL` is parsed in four places and cannot be parsed in one: each
 // app declares the environment it needs, and the scripts above
-// `packages/infrastructure/src` cannot import an app. So the copies stay and the rule
+// `packages/infrastructure/script/` cannot import an app. So the copies stay and the rule
 // does not — two of them once disagreed about an empty value, and the odd one out threw
 // an error naming shard 1 as its own missing predecessor.
 
@@ -1701,7 +1706,7 @@ const SHARD_READERS = [
   "apps/web/src/env.ts",
   "apps/worker/src/env.ts",
   "apps/realtime/src/env.ts",
-  "packages/infrastructure/shard-env.ts",
+  "packages/infrastructure/script/shard-env.ts",
 ];
 
 // The body only. The infrastructure copy names its return type where the three apps inline
@@ -1808,7 +1813,7 @@ assert("every flag is live", (failures) => {
 // ── 32 — no colour outside the twelve ──────────────────────────────────────
 //
 // Tailwind's palette is reset to the twelve, so `bg-red-500` generates nothing, but an
-// arbitrary value compiles: `text-[#fff]` is a colour no theme knows and `check:contrast`
+// arbitrary value compiles: `text-[#fff]` is a colour no theme knows and `check contrast`
 // never sees. The same holds for a literal in a `style` prop or in any stylesheet outside
 // `style/color/`. `style/token.css` may write `oklch(0 0 0 / <alpha>)` for a shadow, and only that.
 
@@ -1849,6 +1854,88 @@ assert("no colour outside the twelve", (failures) => {
       if (hit) failures.push(`${rel(file)}:${index + 1}: \`${hit}\` is a literal colour`);
     });
   }
+});
+
+// ── 33 — every agent reads one copy ─────────────────────────────────────────
+//
+// Claude Code reads CLAUDE.md and `.claude/skills/`; Codex and most others read AGENTS.md
+// and `.agents/skills/`. Two real copies of one instruction drift, and silently: each
+// agent follows its own and both look obeyed. So every one of those files is a pointer
+// written as an `@` line — Claude Code inlines it, any other agent reads it as a path.
+// CLAUDE.md is exactly `@AGENTS.md`; a SKILL.md is the frontmatter an agent decides by
+// plus `@docs/ai/skills/<name>.md`, and nothing else. A body with prose in it is the
+// second copy starting, and a run book with no SKILL.md is a skill no agent finds.
+//
+// The description is the one thing written twice, because an agent reads it before it
+// loads anything. It must match the run book's word for word.
+
+const SKILLS_DIR = "docs/ai/skills";
+const SKILL_HOMES = [".claude/skills", ".agents/skills"];
+
+function frontmatterKey(text, key) {
+  const block = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? "";
+  return new RegExp(`^${key}:\\s*(.+)$`, "m").exec(block)?.[1]?.trim() ?? null;
+}
+
+assert("every agent reads one copy", (failures) => {
+  const claudeMd = join(ROOT, "CLAUDE.md");
+
+  if (existsSync(claudeMd) && readFileSync(claudeMd, "utf8").trim() !== "@AGENTS.md") {
+    failures.push("CLAUDE.md is not exactly `@AGENTS.md` — two briefs drift apart");
+  }
+
+  const books = join(ROOT, SKILLS_DIR);
+  const names = existsSync(books)
+    ? readdirSync(books)
+        .filter((f) => f.endsWith(".md") && f !== "index.md")
+        .map((f) => basename(f, ".md"))
+    : [];
+
+  for (const name of names) {
+    const description = frontmatterKey(
+      readFileSync(join(books, `${name}.md`), "utf8"),
+      "description",
+    );
+    if (!description) {
+      failures.push(
+        `${SKILLS_DIR}/${name}.md has no description, so no agent knows when to load it`,
+      );
+    }
+
+    for (const home of SKILL_HOMES) {
+      const skill = join(ROOT, home, name, "SKILL.md");
+      const shown = `${home}/${name}/SKILL.md`;
+      if (!existsSync(skill)) {
+        failures.push(`${shown} is missing, so no agent finds ${SKILLS_DIR}/${name}.md`);
+        continue;
+      }
+
+      const text = readFileSync(skill, "utf8");
+      if (frontmatterKey(text, "name") !== name) {
+        failures.push(`${shown} has no \`name: ${name}\` in its frontmatter`);
+      }
+      if (frontmatterKey(text, "description") !== description) {
+        failures.push(`${shown}'s description differs from ${SKILLS_DIR}/${name}.md's`);
+      }
+      if (text.replace(/^---\n[\s\S]*?\n---/, "").trim() !== `@${SKILLS_DIR}/${name}.md`) {
+        failures.push(`${shown}'s body is not exactly \`@${SKILLS_DIR}/${name}.md\``);
+      }
+    }
+  }
+
+  // The other direction: a skill folder whose run book was renamed or deleted, or that
+  // was written in full and never had one.
+  for (const home of SKILL_HOMES) {
+    const dir = join(ROOT, home);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir)) {
+      if (!names.includes(entry)) {
+        failures.push(`${home}/${entry} has no run book at ${SKILLS_DIR}/${entry}.md`);
+      }
+    }
+  }
+
+  return null;
 });
 
 let failed = 0;

@@ -96,6 +96,7 @@ export {
   OrganizationSwitcher,
   PlanList,
   PlatformNav,
+  PlatformSettingsForm,
   PlatformStatusPanel,
   PresenceNotice,
   ProfileForm,

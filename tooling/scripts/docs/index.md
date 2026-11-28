@@ -10,17 +10,9 @@ The scripts CI runs and a developer runs before claiming a change is done: `chec
 `check-architecture` assertion greps for, and the failure that put it there, is in
 `check-architecture.mjs`.
 
-`guide-publish.mjs` is not a gate. `pnpm guide:publish` publishes the super admin guide, the
-Markdown pages and manifest in `tooling/scripts/guide/`, into a running app's docs through its own
-API. It creates, moves, saves and publishes what changed, and with `--prune` removes pages the
-manifest no longer names.
-
-`explained-publish.mjs` does the same for the plain-language guide in `docs/explained/`, as one
-space in any organization: `pnpm explained:publish <base-url> <credentials-file>
-<organization-id> [--audience members|owner|public|granted] [--slug explained] [--prune]`. The
-folder's `meta.json` files give the page order, and a folder's `index.md` becomes a page with the
-folder's other pages under it. Links between guide pages become doc routes; links to other files in
-the repository point at them on the git origin (`--repo` and `--branch` override it).
+The docs trees are not published from here: `pnpm seed:dev` and `pnpm seed:prod` seed them
+(`packages/infrastructure/src/pg/seed/doc/`). `task.mjs` is the root commands' one table
+(`pnpm dev`, `check`, `infra`, `db`, `ops`, `smoke`).
 
 ## How lite's `check-architecture` differs from the big kit's
 

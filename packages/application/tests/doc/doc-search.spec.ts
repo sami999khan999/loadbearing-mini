@@ -1,6 +1,7 @@
 import { type DocNavNodeDto, Identifiers } from "@loadbearing/contracts";
 import { CapabilitySet } from "@loadbearing/permissions";
 import { describe, expect, it } from "vitest";
+import { AiSearchModeResolver } from "../../src/ai/ai-search-mode.resolver.js";
 import type { SearchMode } from "../../src/ai/index.js";
 import type { DocCache } from "../../src/doc/doc.cache.js";
 import { DocFeaturePolicy } from "../../src/doc/doc-feature.policy.js";
@@ -116,7 +117,7 @@ const search = (
       pages,
       cache,
       features,
-      options.mode ?? LEXICAL,
+      AiSearchModeResolver.fixed(options.mode ?? LEXICAL),
       options.vectors ?? vectorsAnswering([]),
     ),
   };

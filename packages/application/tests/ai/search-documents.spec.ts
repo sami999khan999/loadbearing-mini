@@ -1,6 +1,7 @@
 import { Identifiers } from "@loadbearing/contracts";
 import { CapabilitySet, type PermissionKey } from "@loadbearing/permissions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AiSearchModeResolver } from "../../src/ai/ai-search-mode.resolver.js";
 import { ReembedChunksUseCase } from "../../src/ai/reembed-chunks.use-case.js";
 import { SearchDocumentsUseCase } from "../../src/ai/search-documents.use-case.js";
 import type {
@@ -104,7 +105,7 @@ describe("SearchDocumentsUseCase — lexical", () => {
     const vectors = new Vectors();
     const useCase = new SearchDocumentsUseCase(
       new Authorizer(),
-      { kind: "lexical" },
+      AiSearchModeResolver.fixed({ kind: "lexical" }),
       vectors,
       activity,
       direct,
@@ -127,7 +128,7 @@ describe("SearchDocumentsUseCase — semantic", () => {
     const provider = new Provider();
     const useCase = new SearchDocumentsUseCase(
       new Authorizer(),
-      { kind: "semantic", provider },
+      AiSearchModeResolver.fixed({ kind: "semantic", provider }),
       vectors,
       activity,
       direct,
@@ -148,7 +149,7 @@ describe("ReembedChunksUseCase", () => {
     const provider = new Provider();
     const useCase = new ReembedChunksUseCase(
       new Authorizer(),
-      { kind: "semantic", provider },
+      AiSearchModeResolver.fixed({ kind: "semantic", provider }),
       vectors,
       direct,
     );
@@ -164,7 +165,7 @@ describe("ReembedChunksUseCase", () => {
     const vectors = new Vectors([{ id: "c1", content: "t" }]);
     const useCase = new ReembedChunksUseCase(
       new Authorizer(),
-      { kind: "lexical" },
+      AiSearchModeResolver.fixed({ kind: "lexical" }),
       vectors,
       direct,
     );
