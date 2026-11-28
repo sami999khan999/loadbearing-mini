@@ -20,6 +20,7 @@ type Label =
   | "platform.nav.status"
   | "platform.nav.accounts"
   | "platform.nav.entitlements"
+  | "platform.nav.settings"
   | "platform.nav.flags"
   | "platform.nav.team"
   | "platform.nav.roles"
@@ -47,6 +48,11 @@ const PAGES: readonly Item[] = Object.freeze([
     href: ROUTES.platform.entitlements,
     permission: PLATFORM_ROUTE_PERMISSION.entitlements,
     label: "platform.nav.entitlements",
+  },
+  {
+    href: ROUTES.platform.settings,
+    permission: PLATFORM_ROUTE_PERMISSION.settings,
+    label: "platform.nav.settings",
   },
   {
     href: ROUTES.platform.flags,
