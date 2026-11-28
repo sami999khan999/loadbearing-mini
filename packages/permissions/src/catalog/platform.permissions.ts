@@ -64,6 +64,19 @@ export const platformPermissions = {
     label: "Suspend an account, and deny one person a permission",
     requires: ["platform.account.read"],
   },
+  // Provider keys, models and limits for the assistant, embeddings and Google sign-in.
+  // Read never returns a key; manage replaces one, so it is a credential change.
+  "platform.settings.read": {
+    scope: "platform",
+    module: "platform",
+    label: "View AI and sign-in settings",
+  },
+  "platform.settings.manage": {
+    scope: "platform",
+    module: "platform",
+    label: "Change AI provider keys, models and sign-in credentials",
+    requires: ["platform.settings.read"],
+  },
   // Who outside the platform may read a `granted` doc space. Writing the docs themselves
   // is the tenant `doc.*` keys, held in the platform organization like any other.
   "platform.doc.grant": {
