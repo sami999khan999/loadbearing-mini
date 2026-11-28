@@ -112,6 +112,24 @@ This page covers 81 files.
 | `task.spec.mjs` | Tests what each root command runs: the build before `dev`, every gate for a bare `check`, the stack coming up and down, and arguments passed through. |
 | `source-text.spec.mjs` | Tests the text parsers against inputs that once fooled them, such as `//` inside a string. |
 
+### `tooling/web-smoke/`
+
+| File | What it does |
+|---|---|
+| `package.json` | Package manifest: `smoke:tanstack` and `smoke:next`, one run per web app. |
+| `tsconfig.json` | TypeScript settings. |
+| `vitest.smoke.config.ts` | Settings for the web smoke tests, run serially against a booted web app and Mailpit. |
+| `docs/index.md` | Why one suite serves both web apps. |
+| `docs/meta.json` | Sidebar order. |
+
+### `tooling/web-smoke/tests/`
+
+| File | What it does |
+|---|---|
+| `stream.smoke.spec.ts` | Signs up through the web app, opens a live stream on the realtime app, receives a message another request caused, and checks the web app no longer serves streams. |
+| `support/server.ts` | Starts the built worker, the web app `WEB_APP` names and the realtime app, and cleans up the accounts the run created. |
+| `support/stack.ts` | The smoke run's connection details. |
+
 ### `tooling/tsconfig/`
 
 | File | What it does |

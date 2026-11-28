@@ -44,9 +44,9 @@ upstream:packages/application/src/port/activity-replay.reader.ts
 upstream:packages/application/src/primitive/activity-subject.ts
 upstream:packages/infrastructure/src/pg/repository/pg-activity-replay.reader.ts
 upstream:packages/composition/src/fake/in-memory-activity-replay.reader.ts
-upstream:apps/web/src/server/orpc/analytics.router.ts
-upstream:apps/web/src/route/(app)/_authenticated/analytics.tsx
-upstream:apps/web/src/route/(app)/_authenticated/platform/analytics.tsx
+upstream:packages/api-server/src/router/analytics.router.ts
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/analytics.tsx
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/platform/analytics.tsx
 ```
 
 **Grants and policy rows to hand-port:** `upstream:packages/infrastructure/migrations/0029_projection_policy.sql`

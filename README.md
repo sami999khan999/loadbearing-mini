@@ -43,7 +43,7 @@ one Redis (cache + queue) · S3 · logs to stdout
 | Layer | Choice |
 |---|---|
 | **Web** | TanStack Start · React 19 · Tailwind 4 · oRPC |
-| **Processes** | `apps/web` · `apps/worker` · `apps/realtime` |
+| **Processes** | one web app — `apps/web/tanstack` or `apps/web/next` · `apps/worker` · `apps/realtime` |
 | **Database** | Postgres + pgvector · Drizzle ORM · one node, dialled directly |
 | **Cache & queue** | One Redis under `noeviction`, still read through two env names · BullMQ |
 | **Storage** | S3 (MinIO locally) |
@@ -83,7 +83,7 @@ pnpm dev                                                       # web + worker + 
 Open **http://localhost:23000/sign-up**; the verification mail lands in Mailpit at
 **http://localhost:28025**.
 
-- **`.env`:** copy the template whole — `apps/web/src/env.ts` parses the full schema at load, so a
+- **`.env`:** copy the template whole — `apps/web/tanstack/src/env.ts` parses the full schema at load, so a
   missing key fails boot. Set a real `AUTH_SECRET` (`openssl rand -hex 32`); `change-me` is too
   short. Search needs no key: `EMBEDDING_PROVIDER=none` is Postgres full-text, `openai` or `gemini`
   switch to embeddings ([reference/embedding](packages/infrastructure/docs/reference/embedding.md)).

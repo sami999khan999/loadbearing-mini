@@ -16,7 +16,7 @@ It also runs the live stream in the browser: one connection per tab, and each ev
 | Folder | `packages/query/` |
 | Files | 67 |
 | Uses | [API client](api-client.md), [Contracts](contracts.md), [Errors](errors.md) |
-| Used by | [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md) |
+| Used by | [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

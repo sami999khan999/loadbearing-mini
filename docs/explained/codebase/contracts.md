@@ -16,7 +16,7 @@ The server implements these contracts and the browser client is generated from t
 | Folder | `packages/contracts/` |
 | Files | 95 |
 | Uses | [Core](core.md), [Errors](errors.md), [Permissions](permissions.md) |
-| Used by | [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [API client](api-client.md), [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
+| Used by | [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [API client](api-client.md), [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
 
 ## Every file
 

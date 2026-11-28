@@ -29,14 +29,19 @@ at a time, so each step compiles against the one before:
 3. `infrastructure` — the schema file, repositories and adapters
 4. `application` — ports, rules, use-cases
 5. `composition` — the wiring in `container.ts`, plus the in-memory fakes in `fake/`
-6. `api-client`, `query`, `content` (en **and** bn), `feature`
-7. `apps/*` — routers, routes, worker consumers and schedules
+6. `api-server` — the slice's router, mounted in `app.router.ts`
+7. `api-client`, `query`, `content` (en **and** bn), `feature`
+8. `apps/*` — routes **in both web apps**, worker consumers and schedules
 
 The package, file and class names are identical in both kits, so **a copied file needs no import
 edits**. If one does, something was renamed in lite — stop and find out why before continuing.
 
 Every barrel (`index.ts`) names its exports explicitly; add the ported ones to each barrel you copy
 into. `export *` is banned.
+
+**A page goes into both web apps.** Copy the big kit's TanStack route into
+`apps/web/tanstack/src/route/` and its Next page — `page.tsx` beside `<subject>.screen.tsx` — into
+`apps/web/next/src/app/`. `check-architecture` fails while one app serves a path the other does not.
 
 ## 3. Migrations: regenerate, never replay
 

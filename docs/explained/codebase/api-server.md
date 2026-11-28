@@ -14,7 +14,7 @@ The server half of the API transport, shared by the web app and the realtime app
 | Folder | `packages/api-server/` |
 | Files | 19 |
 | Uses | [Application (the business logic)](application.md), [Composition (the wiring)](composition.md), [Contracts](contracts.md), [Errors](errors.md), [Observability](observability.md), [Permissions](permissions.md) |
-| Used by | [The web app](app-web.md), [The realtime app](app-realtime.md) |
+| Used by | [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The realtime app](app-realtime.md) |
 
 ## Every file
 

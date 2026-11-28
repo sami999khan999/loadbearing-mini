@@ -16,7 +16,7 @@ It knows nothing about routing: the app passes in links and callbacks, so the sa
 | Folder | `packages/feature/` |
 | Files | 131 |
 | Uses | [Content](content.md), [Contracts](contracts.md), [Errors](errors.md), [Permissions](permissions.md), [Query (data fetching and caching)](query.md), [UI (the design system)](ui.md), [API client](api-client.md) |
-| Used by | [The web app](app-web.md) |
+| Used by | [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

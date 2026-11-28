@@ -65,8 +65,9 @@ Each names a framework and is quarantined to one layer.
 
 | Entry | May appear in | Why only there |
 |---|---|---|
-| `@orpc/server` | `packages/api-server`, `apps/*/src/server/` | The transport seam. HTTP adapters (`@orpc/server/fetch`, `/node`) stay in the apps — they change with the HTTP framework. The router half (`authed` chain, error interceptor, stream router) is bound to oRPC, not HTTP, and lives in `api-server` because `web` (every procedure) and `realtime` (streams) both mount it; copying it would duplicate the subtlest code in the transport. Recorded 2026-09-26 as `CP6.4`. |
-| `@tanstack/react-router` | `apps/` | Routing is app-shaped. A Next app brings its own and reads paths from `@loadbearing/permissions`. |
+| `@orpc/server` | `packages/{api-server,web-server}`, `apps/*/src/server/` | The transport seam. HTTP adapters change with the HTTP framework, so `/node` stays in an app — but both web apps speak Fetch, so `@orpc/server/fetch` and `createRouterClient` live once in `web-server`. The router half (`authed` chain, error interceptor, stream router) is bound to oRPC, not HTTP, and lives in `api-server` because `web` (every procedure) and `realtime` (streams) both mount it; copying it would duplicate the subtlest code in the transport. Recorded 2026-09-26 as `CP6.4`. |
+| `@tanstack/react-router`, `@tanstack/react-start`, `nitro` | `apps/web/tanstack` | Routing is app-shaped. The Next app brings its own and reads paths from `@loadbearing/permissions`. |
+| `next`, `server-only` | `apps/web/next` | The second front end. Swapping one web app for the other replaces its group and nothing in `packages/`. |
 | `@tauri-apps/api` | `apps/desktop` | Desktop shell only, not installed — the app does not exist. |
 | `@tanstack/react-query`, `@orpc/tanstack-query` | `packages/{query,ui,feature}` | React-scoped, inside the target set — every front-end target is React. |
 | `@base-ui/react` | `packages/ui` | Headless primitives (focus traps, dismissal, roving focus, ARIA). Only `ui` names it, via `import.ts`, so a swap is one package. |

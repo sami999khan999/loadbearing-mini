@@ -33,7 +33,7 @@ upstream:packages/composition/src/fake/recording-partition-archive.gateway.ts
 upstream:packages/feature/src/platform/*retention*.tsx
 upstream:packages/feature/src/notification/archived-notification.list.tsx
 upstream:apps/worker/src/schedule/retention.schedule.ts
-upstream:apps/web/src/route/(app)/_authenticated/platform/retention.tsx
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/platform/retention.tsx
 ```
 
 **Migrations to read for grants, policy rows and role setup:** `0021_cold_guardian`,

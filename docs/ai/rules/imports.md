@@ -17,15 +17,17 @@ description: One entrypoint, barrels that name every export, the three import ru
   loop — **comment the line when you do.**
 - **One outside surface, `src/import.ts`:** every import from another workspace package or npm is
   written there once and re-exported; the rest of `src/` imports `./import.js`. **Apps too** —
-  `apps/worker` has one, `apps/web` two.
+  `apps/worker` has one, the TanStack app two, the Next app three.
 - **`import.ts` re-exports external modules only, never a relative one** — that keeps it
   cycle-free. It governs `src/`, not `tests/`.
 - **No `import.ts` means no outside dependency.** Never commit an empty one.
-- **`apps/web` splits its surface on the server-only boundary:** `src/import.ts` is client-safe;
-  only `src/server/import.ts` may name `@loadbearing/composition` and what is under it.
+- **A web app splits its surface on the server-only boundary:** `src/import.ts` is client-safe;
+  only `src/server/import.ts` may name `@loadbearing/web-server` and what is under it.
+- **React's client API sits in `src/client/import.ts`, marked `"use client"`,** in `ui`, `query`,
+  `feature` and the Next app: a Next server component cannot import a module that imports `useState`.
 - **Three tooling-forced exemptions, each commented at the line:** `apps/*/src/env.ts` keeps its
   own imports (its server-only marker cannot be re-exported) · `@tanstack/react-router` is direct in
-  `apps/web/src/route/**` (the generator prepends its own `createFileRoute` import) ·
+  `apps/web/tanstack/src/route/**` (the generator prepends its own `createFileRoute` import) ·
   `@tanstack/react-start` and `/server` are direct in `server/*.fn.ts` (a re-exported `/server`
   entry fails import protection in the browser stub).
 - **`.js` extension on every relative import** — `apps/worker` is `NodeNext`.

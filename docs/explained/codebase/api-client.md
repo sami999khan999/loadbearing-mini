@@ -14,7 +14,7 @@ How the browser (or a future desktop app) talks to the server: the typed API cli
 | Folder | `packages/api-client/` |
 | Files | 29 |
 | Uses | [Contracts](contracts.md), [Errors](errors.md) |
-| Used by | [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md) |
+| Used by | [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

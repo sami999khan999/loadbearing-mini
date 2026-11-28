@@ -6,7 +6,7 @@ description: The commands, what to run before claiming a change is done, the com
 # Working in this repo
 
 ```bash
-pnpm dev [web|worker|realtime]   # builds packages once, then the apps (all, or one)
+pnpm dev [next|web-tanstack|web-next|worker|realtime]  # the TanStack stack, the Next one, or one app
 pnpm build | typecheck | lint | format | test | clean
 pnpm check [architecture|contrast|comments|deps|repo]   # no name: every gate, CI's order
 pnpm infra up                     # postgres, redis, minio, mailpit — the whole lite stack;
@@ -15,7 +15,7 @@ pnpm db generate | migrate | studio | partitions
 pnpm seed:prod                    # platform organization, its roles, and every docs tree
 pnpm seed:dev                     # the same, plus a verified local platform admin
                                   # (ADMIN_EMAIL / ADMIN_PASSWORD, or a printed password)
-pnpm smoke [web]                  # wiring check against live containers
+pnpm smoke [web-tanstack|web-next] # wiring check against live containers
 pnpm ops <task> [args]            # platform-grant <email> · queue-replay <queue> [job] ·
                                   # queue-status · queue-pause|queue-resume <queue|all> ·
                                   # ai-reindex [--docs] · doc-rerender · doc-bench · auth-tables
@@ -34,11 +34,12 @@ scripts live in each package's `script/`, never at its root (§26).
 
 ## Before you claim a change is done
 
-1. **On a clean clone:** `pnpm build:packages && pnpm --filter @loadbearing/web build` first —
-   `apps/web/src/route-tree.gen.ts` is generated and gitignored, and without it every route file
+1. **On a clean clone:** `pnpm build:packages`, then both web apps' builds
+   (`pnpm --filter @loadbearing/web-tanstack build`, `pnpm --filter @loadbearing/web-next build`) —
+   `apps/web/tanstack/src/route-tree.gen.ts` is generated and gitignored, and without it every route file
    fails typecheck with an unrelated-looking error.
 2. **`pnpm check architecture`.** The barrel check needs `build:packages` and the bundle check needs
-   the web build; without them they print `○ skipped`, which under `CI=true` fails. **A skip is
+   both web builds; without them they print `○ skipped`, which under `CI=true` fails. **A skip is
    unverified, not a pass.**
 3. `pnpm typecheck && pnpm lint && pnpm test`.
 

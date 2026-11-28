@@ -27,8 +27,8 @@ upstream:packages/application/src/messaging/
 upstream:packages/query/src/messaging/
 upstream:packages/content/src/message/{en,bn}/   (the messaging namespaces)
 upstream:packages/feature/src/messaging/
-upstream:apps/web/src/server/orpc/   (the messaging routers)
-upstream:apps/web/src/route/(app)/_authenticated/messages/
+upstream:packages/api-server/src/router/   (the messaging routers)
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/messages/
 ```
 
 Bring the tests along from each package's `tests/messaging/`.
