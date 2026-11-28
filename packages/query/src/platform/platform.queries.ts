@@ -75,4 +75,13 @@ export class PlatformQueries {
       staleTime: 10_000,
     });
   }
+
+  // What is in force for the assistant, embeddings and Google sign-in, and from where.
+  public static settings(client: ApiClient) {
+    return queryOptions({
+      queryKey: QueryKeys.platform.settings(),
+      queryFn: () => client.platform.settings(),
+      staleTime: 60_000,
+    });
+  }
 }

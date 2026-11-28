@@ -100,6 +100,7 @@ export class QueryKeys {
     // The prefix every looked-up account shares, so a suspend refreshes whichever is open.
     accounts: () => ["platform", "account"] as const,
     account: (email: string) => ["platform", "account", email] as const,
+    settings: () => ["platform", "settings"] as const,
   };
 
   public static readonly rbac = {

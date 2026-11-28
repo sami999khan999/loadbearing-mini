@@ -14,7 +14,10 @@ import type {
   PlanAssignInput,
   PlanRefInput,
   PlanSaveInput,
+  PlatformSettingsDto,
   ReplicaToggleInput,
+  ResetPlatformSettingsInput,
+  SavePlatformSettingsInput,
   TenantDeleteInput,
   TenantExportDayInput,
   TenantExportImageDto,
@@ -25,6 +28,21 @@ import { useAppMutation } from "../runtime/index.js";
 
 export class PlatformMutations {
   private constructor() {}
+
+  // The view comes back with keys as `set`, never their text.
+  public static useSavePlatformSettings(client: ApiClient) {
+    return useAppMutation<PlatformSettingsDto, SavePlatformSettingsInput>({
+      mutationFn: (input) => client.platform.saveSettings(input),
+      invalidates: [QueryKeys.platform.all()],
+    });
+  }
+
+  public static useResetPlatformSettings(client: ApiClient) {
+    return useAppMutation<PlatformSettingsDto, ResetPlatformSettingsInput>({
+      mutationFn: (input) => client.platform.resetSettings(input),
+      invalidates: [QueryKeys.platform.all()],
+    });
+  }
 
   // `all()`: a deleted tenant leaves every platform read that could name it, the
   // entitlement and account lookups included.
