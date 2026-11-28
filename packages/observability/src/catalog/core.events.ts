@@ -76,6 +76,8 @@ export const coreEvents = {
   "mail.delivery.queued": { level: "debug" },
   "mail.delivery.sent": { level: "info" },
   "mail.delivery.failed": { level: "error" },
+  // A key saved on the platform Settings page that will not decrypt: `.env`'s is used instead.
+  "platform.settings.unusable": { level: "error" },
 
   // `lagged` is the one that matters: a drain that stops running is silent otherwise,
   // because "no events published" and "no events to publish" look identical.
