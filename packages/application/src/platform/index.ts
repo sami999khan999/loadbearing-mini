@@ -53,6 +53,7 @@ export {
   type OrganizationEntitlement,
   type RoleCoverage,
 } from "./get-organization-entitlement.use-case.js";
+export { GetPlatformSettingsUseCase } from "./get-platform-settings.use-case.js";
 export {
   InspectPlatformStatusUseCase,
   type PlatformStatus,
@@ -82,6 +83,20 @@ export {
   PlatformPolicyRepository,
 } from "./platform-policy.repository.js";
 export {
+  type AssistantSettingsValues,
+  type EmbeddingSettingsValues,
+  type GoogleAuthSettingsValues,
+  type PlatformSettingsRecord,
+  PlatformSettingsRepository,
+} from "./platform-settings.repository.js";
+export { PlatformSettingsResolver } from "./platform-settings.resolver.js";
+export {
+  type DeploymentSettings,
+  type EffectivePlatformSettings,
+  PlatformSettingsRules,
+  type Setting,
+} from "./platform-settings.rules.js";
+export {
   type PurgedOrganization,
   type PurgeOrganizationInput,
   PurgeOrganizationUseCase,
@@ -91,8 +106,10 @@ export {
   type ReinstateAccountInput,
   ReinstateAccountUseCase,
 } from "./reinstate-account.use-case.js";
+export { ResetPlatformSettingsUseCase } from "./reset-platform-settings.use-case.js";
 export { RetentionRules } from "./retention.rules.js";
 export { SavePlanUseCase } from "./save-plan.use-case.js";
+export { SavePlatformSettingsUseCase } from "./save-platform-settings.use-case.js";
 export {
   ShardMapReader,
   type ShardTenant,

@@ -1,4 +1,8 @@
-import { ChunkSource, type SearchDocumentsUseCase, type SearchMode } from "../ai/index.js";
+import {
+  type AiSearchModeResolver,
+  ChunkSource,
+  type SearchDocumentsUseCase,
+} from "../ai/index.js";
 import {
   type DocCache,
   type DocFeaturePolicy,
@@ -51,7 +55,7 @@ export class AssistantRetrieval {
     private readonly spaces: DocCache,
     private readonly features: DocFeaturePolicy,
     private readonly vectors: VectorStore,
-    private readonly mode: SearchMode,
+    private readonly modes: AiSearchModeResolver,
   ) {}
 
   // A half the asker holds no key for, or whose provider failed, adds nothing: an answer
@@ -148,7 +152,7 @@ export class AssistantRetrieval {
     question: string,
   ): Promise<readonly DocSearchHitDto[]> {
     // Meaning is ranked from the question as asked; full text from its content words.
-    if (this.mode.kind === "semantic") {
+    if ((await this.modes.current()).kind === "semantic") {
       const { items } = await this.docs.execute(asker, {
         query: question.slice(0, QUERY_MAX),
         limit: PER_HALF,
@@ -165,8 +169,8 @@ export class AssistantRetrieval {
   private async fromDocuments(asker: Principal, question: string): Promise<readonly Found[]> {
     if (!asker.can("ai.embedding.read")) return [];
     let hits: readonly SearchHit[] = [];
-    const queries =
-      this.mode.kind === "semantic" ? [question] : AssistantRetrieval.queries(question);
+    const semantic = (await this.modes.current()).kind === "semantic";
+    const queries = semantic ? [question] : AssistantRetrieval.queries(question);
     for (const query of queries) {
       hits = await this.documents.execute(asker, { query, limit: PER_HALF });
       if (hits.length > 0) break;

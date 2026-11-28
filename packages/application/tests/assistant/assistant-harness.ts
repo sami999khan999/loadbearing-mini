@@ -29,8 +29,10 @@ import type {
   AssistantRequest,
   QueuePublisher,
   RealtimePublisher,
+  ResolvedAssistant,
   UnitOfWork,
 } from "../../src/port/index.js";
+import { AssistantModelResolver } from "../../src/port/index.js";
 import { Authorizer, Principal } from "../../src/primitive/index.js";
 
 export const ORG = Identifiers.organizationId.parse("018f8c00-0000-7000-8000-000000000010");
@@ -42,6 +44,16 @@ export const ANSWER = "018f8c00-0000-7000-8000-0000000000b2";
 export const NOW = new Date("2026-10-18T12:00:00Z");
 
 export const authorizer = new Authorizer();
+
+// The resolver a deployment with no platform row gives: one model, fixed limits.
+export const resolved = (overrides: Partial<ResolvedAssistant> = {}): AssistantModelResolver =>
+  AssistantModelResolver.fixed({
+    model: null,
+    maxOutputTokens: 256,
+    orgDailyTokens: 0,
+    activePerUser: 2,
+    ...overrides,
+  });
 
 export const caps = (keys: readonly PermissionKey[]): CapabilitySet =>
   CapabilitySet.from({ wildcard: false, org: { grants: [...keys], denies: [] }, goals: {} });

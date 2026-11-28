@@ -2,6 +2,7 @@ import { UnavailableError, ValidationError } from "../import.js";
 import type { ActivityLogger, SearchHit, UnitOfWork, VectorStore } from "../port/index.js";
 import type { Authorizer, Principal } from "../primitive/index.js";
 import type { SearchMode } from "./ai-search-mode.js";
+import type { AiSearchModeResolver } from "./ai-search-mode.resolver.js";
 import { ChunkSource } from "./chunk-source.js";
 
 export interface SearchDocumentsInput {
@@ -19,7 +20,7 @@ const SHARED = Object.freeze({ kind: "except", sourceTypes: ChunkSource.GUARDED 
 export class SearchDocumentsUseCase {
   public constructor(
     private readonly authorizer: Authorizer,
-    private readonly mode: SearchMode,
+    private readonly modes: AiSearchModeResolver,
     private readonly vectors: VectorStore,
     private readonly activity: ActivityLogger,
     private readonly unitOfWork: UnitOfWork,
@@ -38,10 +39,11 @@ export class SearchDocumentsUseCase {
     // ranking already saw documents the actor may not read.
     const goalIds = actor.capabilities.goalsWith("ai.embedding.read", input.goalIds ?? []);
 
+    const mode = await this.modes.current();
     const hits =
-      this.mode.kind === "lexical"
+      mode.kind === "lexical"
         ? await this.vectors.searchText(actor.organizationId, query, goalIds, input.limit, SHARED)
-        : await this.semantic(actor, query, goalIds, input.limit);
+        : await this.semantic(actor, mode, query, goalIds, input.limit);
 
     // A search is a business fact — what someone looked for is the question an audit
     // asks after a leak — so it is recorded, in a unit of work for the freeze (`CR.11`).
@@ -57,12 +59,13 @@ export class SearchDocumentsUseCase {
 
   private async semantic(
     actor: Principal,
+    mode: SearchMode,
     query: string,
     goalIds: readonly string[],
     limit: number,
   ): Promise<readonly SearchHit[]> {
-    if (this.mode.kind !== "semantic") return [];
-    const { provider } = this.mode;
+    if (mode.kind !== "semantic") return [];
+    const { provider } = mode;
 
     const [embedding] = await provider.embed([query], "query");
     // A provider that answered with nothing would otherwise search on `undefined` and

@@ -2,6 +2,7 @@ import { Identifiers } from "@loadbearing/contracts";
 import { ForbiddenError, UnavailableError, ValidationError } from "@loadbearing/errors";
 import { CapabilitySet, type PermissionKey, PermissionRegistry } from "@loadbearing/permissions";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AiSearchModeResolver } from "../../src/ai/ai-search-mode.resolver.js";
 import { DocumentIndexPublisher } from "../../src/ai/document-index.publisher.js";
 import { IndexTextStage } from "../../src/ai/index-text-stage.js";
 import { QueueDocumentIndexUseCase } from "../../src/ai/queue-document-index.use-case.js";
@@ -323,7 +324,7 @@ describe("SearchDocumentsUseCase", () => {
   const useCase = (vectors: RecordingVectors, embeddings: EmbeddingProvider) =>
     new SearchDocumentsUseCase(
       new Authorizer(),
-      { kind: "semantic", provider: embeddings },
+      AiSearchModeResolver.fixed({ kind: "semantic", provider: embeddings }),
       vectors,
       activity,
       {

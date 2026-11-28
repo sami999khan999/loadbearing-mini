@@ -110,4 +110,7 @@ An administrator, through `ai.usage.read`: today against the daily cap, and this
 never a Postgres query (`docs/ai/rules/data.md`); it comes back with the analytics store from
 [`docs/scale/analytics.md`](../../../../docs/scale/analytics.md). The meter counts tokens, not money.
 
-`ASSISTANT_PROVIDER=none`: `assistant.send` answers `NOT_FOUND`, and no `assistant` lane registers.
+Provider `none`, from `ASSISTANT_PROVIDER` or the platform Settings page: `assistant.send` answers
+`NOT_FOUND`. The `assistant` lane still registers, and an answer queued before the switch settles `failed`.
+Model and limits come from `AssistantModelResolver` on each call, never from the constructor
+([settings](../../../composition/docs/reference/settings.md)).

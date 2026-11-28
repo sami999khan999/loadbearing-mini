@@ -2,6 +2,7 @@ import { Identifiers } from "@loadbearing/contracts";
 import { ForbiddenError, UnavailableError, ValidationError } from "@loadbearing/errors";
 import { CapabilitySet, type PermissionKey } from "@loadbearing/permissions";
 import { describe, expect, it } from "vitest";
+import { AiSearchModeResolver } from "../../src/ai/ai-search-mode.resolver.js";
 import { IndexDocumentUseCase } from "../../src/ai/index-document.use-case.js";
 import type {
   ActivityLogger,
@@ -115,7 +116,9 @@ const build = (embeddings: EmbeddingProvider | null, vectors = new RecordingVect
   const activity = recordingActivity();
   const useCase = new IndexDocumentUseCase(
     new Authorizer(),
-    embeddings === null ? { kind: "lexical" } : { kind: "semantic", provider: embeddings },
+    AiSearchModeResolver.fixed(
+      embeddings === null ? { kind: "lexical" } : { kind: "semantic", provider: embeddings },
+    ),
     vectors as unknown as VectorStore,
     activity.logger as unknown as ActivityLogger,
     directUnitOfWork,

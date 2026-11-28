@@ -6,7 +6,12 @@ import {
   type SendAssistantQuestionInput,
   Uuid,
 } from "../import.js";
-import type { ActivityLogger, QueuePublisher, UnitOfWork } from "../port/index.js";
+import type {
+  ActivityLogger,
+  AssistantModelResolver,
+  QueuePublisher,
+  UnitOfWork,
+} from "../port/index.js";
 import { type Authorizer, type Principal, QueueName } from "../primitive/index.js";
 import type { AssistantBudget } from "./assistant-budget.rules.js";
 import type { AssistantMessageRepository } from "./assistant-message.repository.js";
@@ -22,13 +27,6 @@ export interface GenerateAssistantAnswerJob {
   readonly threadId: string;
   readonly messageId: string;
   readonly authorId: string;
-}
-
-export interface AssistantLimits {
-  // How many answers one person may have generating at once.
-  readonly activePerUser: number;
-  // False under `ASSISTANT_PROVIDER=none`: the feature is absent, so it answers NOT_FOUND.
-  readonly enabled: boolean;
 }
 
 const TITLE_LENGTH = 80;
@@ -47,7 +45,7 @@ export class SendAssistantQuestionUseCase {
     private readonly activity: ActivityLogger,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
-    private readonly limits: AssistantLimits,
+    private readonly assistant: AssistantModelResolver,
   ) {}
 
   public async execute(
@@ -55,7 +53,9 @@ export class SendAssistantQuestionUseCase {
     input: SendAssistantQuestionInput,
   ): Promise<AssistantSent> {
     this.authorizer.assert(actor, "ai.assistant.use");
-    if (!this.limits.enabled) throw new NotFoundError("assistant", "provider");
+    // No model is provider `none`: the feature is absent, so it answers NOT_FOUND.
+    const { model, activePerUser } = await this.assistant.current();
+    if (!model) throw new NotFoundError("assistant", "provider");
 
     const now = this.clock.now();
     const existing = input.threadId
@@ -66,7 +66,7 @@ export class SendAssistantQuestionUseCase {
     // Cheapest first: a count off the partial `pending` index, then one Redis read.
     const since = new Date(now.getTime() - SendAssistantQuestionUseCase.STALE_MS);
     const active = await this.messages.countPending(actor.organizationId, actor.userId, since);
-    if (active >= this.limits.activePerUser) throw new RateLimitedError("assistant.active");
+    if (active >= activePerUser) throw new RateLimitedError("assistant.active");
     await this.budget.assertAvailable(actor.organizationId);
 
     const thread: AssistantThreadRecord = existing ?? {

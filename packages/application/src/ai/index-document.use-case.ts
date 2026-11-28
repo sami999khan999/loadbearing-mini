@@ -1,7 +1,7 @@
 import { UnavailableError, Uuid, ValidationError } from "../import.js";
 import type { ActivityLogger, UnitOfWork, VectorStore } from "../port/index.js";
 import type { Authorizer, Principal } from "../primitive/index.js";
-import type { SearchMode } from "./ai-search-mode.js";
+import type { AiSearchModeResolver } from "./ai-search-mode.resolver.js";
 
 export interface IndexDocumentInput {
   readonly documentId: string;
@@ -31,7 +31,7 @@ const CHUNK_OVERLAP = 200;
 export class IndexDocumentUseCase {
   public constructor(
     private readonly authorizer: Authorizer,
-    private readonly mode: SearchMode,
+    private readonly modes: AiSearchModeResolver,
     private readonly vectors: VectorStore,
     private readonly activity: ActivityLogger,
     private readonly unitOfWork: UnitOfWork,
@@ -51,9 +51,9 @@ export class IndexDocumentUseCase {
 
     // One round trip for the whole document. A per-chunk call is what turns a
     // re-index into a rate-limit incident. No provider writes the text with no vector.
-    const vectors =
-      this.mode.kind === "semantic" ? await this.mode.provider.embed(texts, "document") : null;
-    const model = this.mode.kind === "semantic" ? this.mode.provider.model : null;
+    const mode = await this.modes.current();
+    const vectors = mode.kind === "semantic" ? await mode.provider.embed(texts, "document") : null;
+    const model = mode.kind === "semantic" ? mode.provider.model : null;
 
     // Before the unit of work, because the write below deletes first: a short response
     // padded with empty vectors deletes the corpus and inserts nothing back.

@@ -1,4 +1,5 @@
 import type { Clock } from "../import.js";
+import type { AssistantModelResolver } from "../port/index.js";
 import type { Authorizer, Principal } from "../primitive/index.js";
 import type {
   AssistantUsageRepository,
@@ -8,7 +9,7 @@ import type {
 export interface AssistantUsage {
   readonly today: AssistantUsageTotal;
   readonly month: AssistantUsageTotal;
-  // `ASSISTANT_ORG_DAILY_TOKENS`; zero is no cap.
+  // `ASSISTANT_ORG_DAILY_TOKENS`, or the platform page's; zero is no cap.
   readonly dailyTokenLimit: number;
 }
 
@@ -19,7 +20,7 @@ export class GetAssistantUsageUseCase {
     private readonly authorizer: Authorizer,
     private readonly usage: AssistantUsageRepository,
     private readonly clock: Clock,
-    private readonly dailyTokenLimit: number,
+    private readonly assistant: AssistantModelResolver,
   ) {}
 
   public async execute(actor: Principal): Promise<AssistantUsage> {
@@ -30,15 +31,16 @@ export class GetAssistantUsageUseCase {
     const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-    const [todayTotal, monthTotal] = await Promise.all([
+    const [todayTotal, monthTotal, { orgDailyTokens }] = await Promise.all([
       this.usage.totalSince(actor.organizationId, today),
       this.usage.totalSince(actor.organizationId, month),
+      this.assistant.current(),
     ]);
 
     return {
       today: todayTotal,
       month: monthTotal,
-      dailyTokenLimit: Math.max(0, this.dailyTokenLimit),
+      dailyTokenLimit: Math.max(0, orgDailyTokens),
     };
   }
 }

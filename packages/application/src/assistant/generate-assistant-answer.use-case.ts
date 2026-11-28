@@ -8,6 +8,7 @@ import {
 } from "../import.js";
 import type {
   AssistantModel,
+  AssistantModelResolver,
   AssistantRequest,
   RealtimePublisher,
   TenantMembershipReader,
@@ -44,7 +45,8 @@ interface Outcome {
   readonly content: string;
   readonly inputTokens: number;
   readonly outputTokens: number;
-  readonly called: boolean;
+  // The model that was called, or null when none was.
+  readonly model: string | null;
   // A throw that was neither the provider's refusal nor its outage: a defect, rethrown
   // once the answer is settled so its asker is not left waiting on it.
   readonly defect?: Error;
@@ -60,13 +62,12 @@ export class GenerateAssistantAnswerUseCase {
     private readonly members: TenantMembershipReader,
     private readonly capabilities: CapabilityRepository,
     private readonly retrieval: AssistantRetrieval,
-    private readonly model: AssistantModel,
+    private readonly assistant: AssistantModelResolver,
     private readonly stream: AssistantStreamPublisher,
     private readonly realtime: RealtimePublisher,
     private readonly budget: AssistantBudget,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
-    private readonly maxOutputTokens: number,
   ) {}
 
   // `system` is the worker's principal and asserts nothing: the job names the asker, and
@@ -87,7 +88,9 @@ export class GenerateAssistantAnswerUseCase {
     const before = thread.slice(0, at);
     const asked = before.findLastIndex((message) => message.role === "user");
     const question = before[asked];
-    if (!asker || !question) {
+    // Switched off on the platform page since this was asked: the answer cannot be written.
+    const { model, maxOutputTokens } = await this.assistant.current();
+    if (!asker || !question || !model) {
       return this.settle(answer, [], { ...GenerateAssistantAnswerUseCase.empty, status: "failed" });
     }
 
@@ -96,10 +99,10 @@ export class GenerateAssistantAnswerUseCase {
       question: question.content,
       history: before.slice(0, asked),
       passages: found.passages,
-      contextTokens: this.model.contextTokens,
-      maxOutputTokens: this.maxOutputTokens,
+      contextTokens: model.contextTokens,
+      maxOutputTokens,
     });
-    const outcome = await this.generate(answer.id, request, signal);
+    const outcome = await this.generate(model, answer.id, request, signal);
     const settled = await this.settle(answer, found.sources, outcome);
     if (outcome.defect !== undefined) throw outcome.defect;
     return settled;
@@ -114,6 +117,7 @@ export class GenerateAssistantAnswerUseCase {
   }
 
   private async generate(
+    model: AssistantModel,
     messageId: string,
     request: AssistantRequest,
     signal: CancellationSignal | undefined,
@@ -135,7 +139,7 @@ export class GenerateAssistantAnswerUseCase {
     };
 
     try {
-      for await (const delta of this.model.stream(request, signal)) {
+      for await (const delta of model.stream(request, signal)) {
         if (delta.kind === "usage") {
           inputTokens = delta.inputTokens;
           outputTokens = delta.outputTokens;
@@ -172,7 +176,7 @@ export class GenerateAssistantAnswerUseCase {
     return {
       status,
       content,
-      called: true,
+      model: model.model,
       inputTokens: inputTokens ?? GenerateAssistantAnswerUseCase.inputEstimate(request),
       outputTokens: outputTokens ?? AssistantPromptBuilder.estimate(content),
       ...(defect === undefined ? {} : { defect }),
@@ -198,19 +202,19 @@ export class GenerateAssistantAnswerUseCase {
           content: outcome.content,
           status: outcome.status,
           sources: kept,
-          model: outcome.called ? this.model.model : null,
+          model: outcome.model,
           completedAt,
         },
       );
       if (!settled) return false;
-      if (outcome.called) {
+      if (outcome.model !== null) {
         await this.usage.save({
           id: Uuid.v7(),
           organizationId: answer.organizationId,
           userId: answer.authorId,
           threadId: answer.threadId,
           messageId: answer.id,
-          model: this.model.model,
+          model: outcome.model,
           inputTokens: outcome.inputTokens,
           outputTokens: outcome.outputTokens,
           createdAt: completedAt,
@@ -220,7 +224,7 @@ export class GenerateAssistantAnswerUseCase {
       return true;
     });
 
-    if (won && outcome.called) {
+    if (won && outcome.model !== null) {
       await this.budget.charge(answer.organizationId, outcome.inputTokens + outcome.outputTokens);
     }
     await this.stream.publish(answer.id, {
@@ -245,7 +249,7 @@ export class GenerateAssistantAnswerUseCase {
     content: "",
     inputTokens: 0,
     outputTokens: 0,
-    called: false,
+    model: null,
   });
 
   // What the provider would have counted, when it reported nothing: the whole prompt.

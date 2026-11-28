@@ -1,4 +1,5 @@
 export type { SearchMode } from "./ai-search-mode.js";
+export { AiSearchModeResolver } from "./ai-search-mode.resolver.js";
 export { ChunkSource } from "./chunk-source.js";
 export {
   DocumentIndexPublisher,
