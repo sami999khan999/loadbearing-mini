@@ -29,4 +29,7 @@ export const platformProcedurePermissions = {
   "platform.clearAccountDeny": "platform.account.manage",
   "platform.moduleSwitches": "platform.status.read",
   "platform.updateModuleSwitch": "platform.module.manage",
+  "platform.settings": "platform.settings.read",
+  "platform.saveSettings": "platform.settings.manage",
+  "platform.resetSettings": "platform.settings.manage",
 } as const satisfies Record<string, PermissionKey>;

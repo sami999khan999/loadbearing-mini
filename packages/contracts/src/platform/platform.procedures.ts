@@ -133,6 +133,20 @@ export class PlatformProcedures {
     .input(PlatformContract.moduleSwitchUpdate)
     .output(Envelope.acknowledged);
 
+  public static readonly settings = oc
+    .route({ method: "GET", path: "/platform/settings" })
+    .output(PlatformContract.settings);
+
+  public static readonly saveSettings = oc
+    .route({ method: "PUT", path: "/platform/settings" })
+    .input(PlatformContract.saveSettings)
+    .output(PlatformContract.settings);
+
+  public static readonly resetSettings = oc
+    .route({ method: "DELETE", path: "/platform/settings" })
+    .input(PlatformContract.resetSettings)
+    .output(PlatformContract.settings);
+
   // The object the merge point in `procedure/index.ts` mounts. One place to add a
   // procedure to, rather than two.
   public static readonly all = {
@@ -160,5 +174,8 @@ export class PlatformProcedures {
     clearAdjustment: PlatformProcedures.clearAdjustment,
     moduleSwitches: PlatformProcedures.moduleSwitches,
     updateModuleSwitch: PlatformProcedures.updateModuleSwitch,
+    settings: PlatformProcedures.settings,
+    saveSettings: PlatformProcedures.saveSettings,
+    resetSettings: PlatformProcedures.resetSettings,
   } as const;
 }
