@@ -151,6 +151,19 @@ export class PlatformRouter {
     },
   );
 
+  public static readonly settings = authed.platform.settings.handler(({ context }) =>
+    context.container.platformAdmin.getSettings.execute(context.principal),
+  );
+
+  public static readonly saveSettings = authed.platform.saveSettings.handler(({ input, context }) =>
+    context.container.platformAdmin.saveSettings.execute(context.principal, input),
+  );
+
+  public static readonly resetSettings = authed.platform.resetSettings.handler(
+    ({ input, context }) =>
+      context.container.platformAdmin.resetSettings.execute(context.principal, input),
+  );
+
   // The object the merge point in `app.router.ts` mounts, mirroring
   // `PlatformProcedures.all`.
   public static readonly all = {
@@ -178,5 +191,8 @@ export class PlatformRouter {
     clearAdjustment: PlatformRouter.clearAdjustment,
     moduleSwitches: PlatformRouter.moduleSwitches,
     updateModuleSwitch: PlatformRouter.updateModuleSwitch,
+    settings: PlatformRouter.settings,
+    saveSettings: PlatformRouter.saveSettings,
+    resetSettings: PlatformRouter.resetSettings,
   } as const;
 }

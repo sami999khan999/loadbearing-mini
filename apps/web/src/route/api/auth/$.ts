@@ -11,7 +11,9 @@ export const Route = createFileRoute("/api/auth/$")({
         const preflight = Cors.preflight(request);
         if (preflight) return preflight;
 
-        return Cors.apply(request, await container.auth.handler(request));
+        // `currentAuth`, not `auth`: Google's pair can change on the platform Settings page.
+        const auth = await container.currentAuth();
+        return Cors.apply(request, await auth.handler(request));
       },
     },
   },
