@@ -40,6 +40,9 @@ const Schema = z
     // rather than optional.
     SMTP_URL: z.string().min(1),
     EMAIL_FROM: z.string().min(1),
+    // 32 bytes, base64, for provider keys saved on the platform Settings page. Web and worker
+    // share it; unset, that page saves models and limits but no key.
+    SETTINGS_SECRET_KEY: z.string().min(1).optional(),
     // Web push (`26.3`): all three or none. `npx web-push generate-vapid-keys` makes the
     // pair once; changing it orphans every browser already subscribed.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
@@ -280,6 +283,7 @@ export class Env {
         forcePathStyle: e.S3_FORCE_PATH_STYLE,
       },
       email: { url: e.SMTP_URL, from: e.EMAIL_FROM, baseUrl: e.APP_BASE_URL },
+      ...(e.SETTINGS_SECRET_KEY ? { settings: { secretKey: e.SETTINGS_SECRET_KEY } } : {}),
       ...(e.VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY && e.VAPID_SUBJECT
         ? {
             push: {

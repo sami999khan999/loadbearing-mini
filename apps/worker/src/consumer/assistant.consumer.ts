@@ -66,7 +66,6 @@ export class AssistantConsumer {
   // retry to drive, because one would ask the provider again and bill twice.
   public async handle(job: Job<GenerateAssistantAnswerJob>, signal?: AbortSignal): Promise<void> {
     const generate = this.container.assistant.generate;
-    if (!generate) throw new Error("This worker was built without an assistant model.");
     const stop = signal ? AbortSignal.any([signal, this.draining]) : this.draining;
 
     await withShard(this.container, job.data.organizationId, () =>
