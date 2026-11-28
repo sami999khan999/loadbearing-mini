@@ -1,4 +1,16 @@
-import { boolean, check, index, pgTable, smallint, sql, text, timestamp } from "../../import.js";
+import {
+  boolean,
+  check,
+  index,
+  jsonb,
+  pgTable,
+  smallint,
+  sql,
+  text,
+  timestamp,
+  type UserId,
+  uuid,
+} from "../../import.js";
 import { plans } from "./rbac.schema.js";
 
 // **One row, forever.** `check (id = 1)` is what makes that a database guarantee rather
@@ -28,5 +40,25 @@ export const platformPolicy = pgTable(
     check("platform_policy_singleton_ck", sql`${t.id} = 1`),
     // One row, so this serves nothing a scan would not. §18 asks it of every foreign key.
     index("platform_policy_default_plan_idx").on(t.defaultPlanKey),
+  ],
+);
+
+// One row per group the platform Settings page has saved. Absent is the deployment's `.env`,
+// so an empty table is the deploy before it. `values` is checked by the contract's schema.
+export const platformSettings = pgTable(
+  "platform_settings",
+  {
+    group: text("group").$type<"assistant" | "embedding" | "google_auth">().primaryKey(),
+    values: jsonb("values").$type<Record<string, unknown>>().notNull(),
+    // AES-GCM under `SETTINGS_SECRET_KEY`. Write-only to a client: no read ever returns it.
+    secretCiphertext: text("secret_ciphertext"),
+    updatedAt: timestamp("updated_at", { withTimezone: true, precision: 3 }).notNull(),
+    updatedBy: uuid("updated_by").$type<UserId>().notNull(),
+  },
+  (t) => [
+    check(
+      "platform_settings_group_ck",
+      sql`${t.group} in ('assistant', 'embedding', 'google_auth')`,
+    ),
   ],
 );

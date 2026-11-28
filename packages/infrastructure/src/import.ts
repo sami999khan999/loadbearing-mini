@@ -6,7 +6,13 @@ export { AsyncLocalStorage } from "node:async_hooks";
 export { Buffer } from "node:buffer";
 // The docs seed reads the repository's trees and asks git where its forge is.
 export { execSync } from "node:child_process";
-export { createHash, type Hash } from "node:crypto";
+export {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  type Hash,
+  randomBytes,
+} from "node:crypto";
 export { once } from "node:events";
 export { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 export { dirname, join, posix, relative, resolve, sep } from "node:path";
@@ -168,6 +174,8 @@ export {
   type PlatformPolicyRecord,
   type PlatformPolicyRepository,
   type PlatformReader,
+  type PlatformSettingsRecord,
+  type PlatformSettingsRepository,
   type PreferenceRecord,
   PresenceReader,
   type PresignedPost,
@@ -201,6 +209,7 @@ export {
   type RoleRecord,
   type RoleRepository,
   type SearchHit,
+  SecretCipher,
   Shard,
   type ShardKey,
   type ShardMapReader,
@@ -263,6 +272,7 @@ export {
   type NotificationKind,
   type OrganizationId,
   type PaginationQuery,
+  type PlatformSettingsGroup,
   RealtimeContract,
   type RealtimeMessage,
   type RoleId,

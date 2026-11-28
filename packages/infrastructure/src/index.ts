@@ -6,6 +6,7 @@ ServerOnly.assert("@loadbearing/infrastructure");
 // folder says the seam is implemented, not that the container is started.
 export { BullMqQueueControlGateway, BullMqQueuePublisher } from "./bullmq/index.js";
 export { type CannedAssistantConfig, CannedAssistantModel } from "./canned/index.js";
+export { AesGcmSecretCipher } from "./crypto/index.js";
 export {
   type GeminiAssistantConfig,
   GeminiAssistantModel,
@@ -61,6 +62,7 @@ export {
   PgPersonalOrganizationEnroller,
   PgPlatformPolicyRepository,
   PgPlatformReader,
+  PgPlatformSettingsRepository,
   PgPushSubscriptionRepository,
   PgRoleRepository,
   PgShardMapReader,

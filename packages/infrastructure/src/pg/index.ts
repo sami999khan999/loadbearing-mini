@@ -46,6 +46,7 @@ export {
   PgPersonalOrganizationEnroller,
   PgPlatformPolicyRepository,
   PgPlatformReader,
+  PgPlatformSettingsRepository,
   PgPushSubscriptionRepository,
   PgRoleRepository,
   PgShardMapReader,
