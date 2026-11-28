@@ -1,4 +1,6 @@
-import { useEffect, useState } from "../../import.js";
+"use client";
+
+import { useEffect, useState } from "../../client/import.js";
 
 export interface CodeBlockProps {
   readonly code: string;

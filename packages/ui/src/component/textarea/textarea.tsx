@@ -1,3 +1,5 @@
+"use client";
+
 import type { Ref, TextareaHTMLAttributes } from "../../import.js";
 import { textareaClassName } from "../input/index.js";
 

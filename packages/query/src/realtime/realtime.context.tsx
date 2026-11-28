@@ -1,15 +1,19 @@
+"use client";
+
 import {
-  type ApiClient,
   createContext,
-  type QueryKey,
-  type ReactNode,
-  type RealtimeMessage,
   useContext,
   useEffect,
   useMemo,
-  useQueryClient,
   useRef,
   useState,
+} from "../client/import.js";
+import {
+  type ApiClient,
+  type QueryKey,
+  type ReactNode,
+  type RealtimeMessage,
+  useQueryClient,
 } from "../import.js";
 import { RealtimeRefetch } from "./realtime-refetch.js";
 import { RealtimeRoutes } from "./realtime-route.js";

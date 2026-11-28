@@ -33,20 +33,7 @@ export type {
   Ref,
   TextareaHTMLAttributes,
 } from "react";
-export {
-  Children,
-  cloneElement,
-  createContext,
-  isValidElement,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+
 // ── react-markdown · remark-gfm · rehype-sanitize ───────────────────────────────
 // `MarkdownText` only: a streamed answer, rendered in the browser and never as raw HTML.
 export { default as ReactMarkdown } from "react-markdown";

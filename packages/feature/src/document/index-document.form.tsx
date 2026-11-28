@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -8,7 +11,6 @@ import {
   type FormEvent,
   Textarea,
   useApiClient,
-  useState,
 } from "../import.js";
 
 export function IndexDocumentForm() {

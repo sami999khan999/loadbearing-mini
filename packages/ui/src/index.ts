@@ -1,5 +1,3 @@
-"use client";
-
 export { cn } from "./class-name/index.js";
 export {
   AlertDialog,

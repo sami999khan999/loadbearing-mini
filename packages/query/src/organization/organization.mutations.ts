@@ -1,3 +1,5 @@
+"use client";
+
 import type { OrganizationClient, OrganizationSwitch } from "../import.js";
 import { useAppMutation } from "../runtime/index.js";
 

@@ -6,7 +6,7 @@ import { Database } from "../src/pg/primitive/index.js";
 import { DatabaseSeed, DocTreeReader, type SeedReport } from "../src/pg/seed/index.js";
 import { shardUrls } from "./shard-env.js";
 
-// The same variable `apps/web/src/env.ts` reads, so the organization the seed creates and
+// The same variable `apps/web/tanstack/src/env.ts` reads, so the organization the seed creates and
 // the one `bootstrap` enrolment joins are the same row.
 const PLATFORM_SLUG = process.env.BOOTSTRAP_ORGANIZATION_SLUG ?? "loadbearing";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { useCapabilities } from "../auth/index.js";
 import { useMessages } from "../i18n/index.js";
 import { Button, Can } from "../import.js";

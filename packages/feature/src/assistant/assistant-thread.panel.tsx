@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -17,7 +20,6 @@ import {
   useApiClient,
   useAppQuery,
   useAssistantStream,
-  useState,
 } from "../import.js";
 import { AssistantQuestionForm } from "./assistant-question.form.js";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "../../import.js";
 
 // Named after what they mean rather than what colour they are, so a theme changes one

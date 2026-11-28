@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -8,7 +11,6 @@ import {
   MessagingQueries,
   useApiClient,
   useAppInfiniteQuery,
-  useMemo,
 } from "../import.js";
 import { AttachmentList } from "./attachment.list.js";
 import { MentionText } from "./mention-text.js";

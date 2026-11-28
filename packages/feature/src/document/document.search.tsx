@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,7 +13,6 @@ import {
   type FormEvent,
   Input,
   useApiClient,
-  useState,
 } from "../import.js";
 
 // A mutation rather than a query, because the procedure is one: a search records an

@@ -1,4 +1,7 @@
-import { createContext, type ReactNode, useContext, useState } from "../import.js";
+"use client";
+
+import { createContext, useContext, useState } from "../client/import.js";
+import type { ReactNode } from "../import.js";
 import type { ModeKey } from "./mode-registry.js";
 import type { ThemeKey } from "./theme-registry.js";
 

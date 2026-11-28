@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "../../import.js";
 

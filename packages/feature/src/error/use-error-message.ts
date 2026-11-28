@@ -1,11 +1,8 @@
+"use client";
+
+import { useCallback } from "../client/import.js";
 import { useTranslator } from "../i18n/index.js";
-import {
-  ErrorCopy,
-  type ErrorEnvelope,
-  ErrorNormalizer,
-  type Translator,
-  useCallback,
-} from "../import.js";
+import { ErrorCopy, type ErrorEnvelope, ErrorNormalizer, type Translator } from "../import.js";
 
 export interface ErrorMessage {
   // The sentence for the code, or the field sentences when there are any: no form renders

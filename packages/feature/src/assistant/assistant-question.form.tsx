@@ -1,13 +1,9 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
-import {
-  AssistantMutations,
-  Button,
-  Callout,
-  Textarea,
-  useApiClient,
-  useState,
-} from "../import.js";
+import { AssistantMutations, Button, Callout, Textarea, useApiClient } from "../import.js";
 
 export interface AssistantQuestionFormProps {
   // Absent starts a new thread, titled from the question.

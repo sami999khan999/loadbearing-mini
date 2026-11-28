@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
-import { encode, useMemo } from "../../import.js";
+import { useMemo } from "../../client/import.js";
+import { encode } from "../../import.js";
 
 export interface QrCodeProps {
   // The `otpauth://` URI, verbatim. Re-encoding or trimming it produces a QR that

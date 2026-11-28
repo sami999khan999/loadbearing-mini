@@ -1,0 +1,19 @@
+{
+  "name": "@loadbearing/web-smoke",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "smoke:tanstack": "WEB_APP=tanstack vitest run -c vitest.smoke.config.ts",
+    "smoke:next": "WEB_APP=next vitest run -c vitest.smoke.config.ts"
+  },
+  "devDependencies": {
+    "@loadbearing/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "pg": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

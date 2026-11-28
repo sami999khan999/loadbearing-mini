@@ -33,6 +33,7 @@ const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
   ".output",
+  ".next",
   ".git",
   ".claude",
   ".agents",
@@ -77,10 +78,19 @@ function sourceDirs() {
     for (const name of readdirSync(apps)) {
       const dir = join(apps, name);
       if (existsSync(join(dir, "package.json"))) out.push(dir);
+      else out.push(...nestedApps(dir));
     }
   }
 
   return out;
+}
+
+// `apps/web/` holds one app per framework, so an app is one level deeper there.
+function nestedApps(group) {
+  if (!statSync(group).isDirectory()) return [];
+  return readdirSync(group)
+    .map((name) => join(group, name))
+    .filter((dir) => existsSync(join(dir, "package.json")));
 }
 
 // A generated file is not written by anyone, and `route-tree.gen.ts` asks in its own
@@ -192,24 +202,25 @@ assert("`application` does not log", (failures) => {
 // out by name: a gate that passes while the rule is broken, or a build that fails for
 // no reason. Change one, change the other.
 const ENV_EXEMPT = [
-  /^apps\/[^/]+\/src\/env\.ts$/,
+  /^apps\/(?:web\/)?[^/]+\/src\/env\.ts$/,
   // A repo, package or app root config — never one inside `src/`. The bare
   // `*.config.*` glob exempted `composition/src/container/container.config.ts` and
   // `auth/src/factory/auth.config.ts`, which are runtime code with a role suffix.
   /^[^/]+\.config\.(ts|mts|js|mjs)$/,
-  /^(packages|apps)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
+  /^(packages|apps|apps\/web)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
   // Every runnable script sits in `script/`, above `src/`, so a folder barrel can be
   // imported without executing one. §26 keeps them out of the package root.
   /^packages\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
+  /^apps\/web\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
   // Each suite's own `env.ts`: the one file in it that reads the environment, so the
   // harness dials the ports `.env` names rather than a literal that silently drifts.
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
   // The web smoke's `globalSetup`: it spawns the built server, so it composes that
   // child's whole environment out of the one it was given.
-  /^apps\/web\/tests\/smoke\/support\/server\.ts$/,
+  /^tooling\/web-smoke\/tests\/support\/server\.ts$/,
   // The production entry that forks the web workers: it sizes the pool before any app
   // code, and so before `env.ts`, has run.
-  /^apps\/web\/cluster\.mjs$/,
+  /^apps\/web\/[^/]+\/cluster\.mjs$/,
 ];
 
 assert("only `env.ts` reads `process.env`", (failures) => {
@@ -305,6 +316,7 @@ assert("no top-level await in a built barrel", (failures) => {
 // it breaks SSR of translated copy and authorization inside a Server Component.
 
 const CLIENT_PACKAGES = new Set(["ui", "query", "feature"]);
+const NEXT_CLIENT = /^apps\/web\/next\/src\/(client|app)\//;
 
 assert('`"use client"` only in ui, query, feature', (failures) => {
   // `sourceDirs()`, not `packageDirs()`: the rule is repo-wide, and an `apps/*` tree was
@@ -314,12 +326,49 @@ assert('`"use client"` only in ui, query, feature', (failures) => {
     if (CLIENT_PACKAGES.has(name)) continue;
 
     for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      // The Next app's own boundary: its client half and the App Router's `error.tsx`.
+      if (NEXT_CLIENT.test(rel(file))) continue;
       const source = readFileSync(file, "utf8");
       if (/^\s*["']use client["']/m.test(source)) {
         failures.push(`${rel(file)} is isomorphic and must not declare a client boundary`);
       }
     }
   }
+});
+
+// In the three client packages the boundary is per file, not per barrel: a Next server
+// component calls a query factory or a registry, and a barrel directive made those client too.
+const CLIENT_SOURCE = /\buse[A-Z]\w*\(|\bcreateContext\(|\bcreateContext</;
+
+assert('`"use client"` is per file in ui, query, feature, and survives the build', (failures) => {
+  let checked = 0;
+  for (const name of CLIENT_PACKAGES) {
+    const dir = join(ROOT, "packages", name);
+    for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      const path = rel(file);
+      const source = readFileSync(file, "utf8");
+      const marked = /^"use client";/.test(source);
+      // `client/import.ts` is the one surface that must be client: React's client API.
+      const surface = /[\\/]src[\\/]client[\\/]import\.ts$/.test(file);
+      const barrel = !surface && /[\\/](index|import)\.ts$/.test(file);
+
+      if (barrel && marked) failures.push(`${path} is a barrel and must not declare a boundary`);
+      if (surface && !marked) failures.push(`${path} must open with "use client"`);
+      if (!barrel && !marked && (file.endsWith(".tsx") || CLIENT_SOURCE.test(source))) {
+        failures.push(`${path} renders or calls a hook and must open with "use client"`);
+      }
+      if (!marked) continue;
+
+      const built = join(dir, "dist", relative(join(dir, "src"), file).replace(/\.tsx?$/, ".js"));
+      if (!existsSync(built)) continue;
+      checked += 1;
+      if (!readFileSync(built, "utf8").startsWith('"use client";')) {
+        failures.push(`${rel(built)} lost its "use client" in the build`);
+      }
+    }
+  }
+  if (checked === 0) return "no client package dist/ — run `pnpm build:packages` first";
+  return null;
 });
 
 // ── 8 — no server code in the client bundle ──────────────────────────────────
@@ -360,55 +409,68 @@ const ENV_FINGERPRINTS = [
 ];
 const ENTRY_FINGERPRINTS = ["সংরক্ষণ"];
 
+// One entry per web app: where its client build lands, and the command that makes it.
+// An app with no build fails here rather than skipping, so neither is left unchecked.
 const CLIENT_OUTPUTS = [
-  "apps/web/.output/public/_build/assets",
-  "apps/web/dist/client/assets",
-  "apps/web/.output/public/assets",
+  {
+    app: "apps/web/tanstack",
+    build: "pnpm --filter @loadbearing/web-tanstack build",
+    dirs: [".output/public/_build/assets", "dist/client/assets", ".output/public/assets"],
+    // Vite names its entry chunk `index-<hash>.js`.
+    entry: /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/,
+  },
+  {
+    app: "apps/web/next",
+    build: "pnpm --filter @loadbearing/web-next build",
+    dirs: [".next/static/chunks"],
+    // Next's shared runtime and the App Router's entry: `main-<hash>.js`, `main-app-<hash>.js`.
+    entry: /(^|[\\/])main-app-[^\\/]*\.js$/,
+  },
 ];
 
 assert("no server code in the client bundle", (failures) => {
-  const dir = CLIENT_OUTPUTS.map((c) => join(ROOT, c)).find((c) => existsSync(c));
-  if (!dir) return "apps/web has no client build — run `pnpm --filter @loadbearing/web build`";
+  for (const output of CLIENT_OUTPUTS) {
+    if (!existsSync(join(ROOT, output.app))) continue;
+    const dir = output.dirs.map((c) => join(ROOT, output.app, c)).find((c) => existsSync(c));
+    if (!dir) return `${output.app} has no client build — run \`${output.build}\``;
 
-  const assets = walk(dir, [".js", ".mjs", ".css"]);
+    const assets = walk(dir, [".js", ".mjs", ".css"]);
 
-  // A grep over an empty folder passes silently and gives false confidence forever.
-  if (assets.length === 0) {
-    failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
-    return null;
-  }
-
-  // The whole assertion is a grep over an artefact, so it is only worth as much as the
-  // artefact is current. A green run against a bundle built before the edit under review
-  // is how the client boundary was last reported clean while it was not.
-  const sources = walk(join(ROOT, "apps/web/src"), [".ts", ".tsx", ".css"]);
-  if (newestMtime(sources) > newestMtime(assets)) {
-    failures.push(
-      "apps/web/.output is older than apps/web/src — rebuild before trusting this assertion",
-    );
-    return null;
-  }
-
-  for (const file of assets) {
-    const source = readFileSync(file, "utf8");
-
-    for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
-      if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+    // A grep over an empty folder passes silently and gives false confidence forever.
+    if (assets.length === 0) {
+      failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
+      continue;
     }
-  }
 
-  // A locale string in a lazily-loaded chunk is the split working as designed. It
-  // is only a failure in the entry chunk, which is what "not a static import" means.
-  const entry = assets.find((f) => /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/.test(f));
-  if (!entry) {
-    failures.push("could not identify an entry chunk — fix this script rather than skipping");
-    return null;
-  }
+    // Only worth as much as the artefact is current: a green run against a bundle built
+    // before the edit under review is how the boundary was last reported clean while it was not.
+    const sources = walk(join(ROOT, output.app, "src"), [".ts", ".tsx", ".css"]);
+    if (newestMtime(sources) > newestMtime(assets)) {
+      failures.push(`${rel(dir)} is older than ${output.app}/src — rebuild before trusting this`);
+      continue;
+    }
 
-  const entrySource = readFileSync(entry, "utf8");
-  for (const print of ENTRY_FINGERPRINTS) {
-    if (entrySource.includes(print)) {
-      failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+    for (const file of assets) {
+      const source = readFileSync(file, "utf8");
+
+      for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
+        if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+      }
+    }
+
+    // A locale string in a lazily-loaded chunk is the split working as designed. It is
+    // only a failure in the entry chunk, which is what "not a static import" means.
+    const entry = assets.find((f) => output.entry.test(f));
+    if (!entry) {
+      failures.push(`${output.app}: no entry chunk found — fix this script rather than skipping`);
+      continue;
+    }
+
+    const entrySource = readFileSync(entry, "utf8");
+    for (const print of ENTRY_FINGERPRINTS) {
+      if (entrySource.includes(print)) {
+        failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+      }
     }
   }
 
@@ -802,8 +864,8 @@ const PATH_EXEMPT = [
   /^apps\/desktop/,
   /^apps\/api/,
   // A generated artefact, present only after a build.
-  /^apps\/web\/src\/route-tree\.gen\.ts$/,
-  /^apps\/web\/\.output\//,
+  /^apps\/web\/[^/]+\/src\/route-tree\.gen\.ts$/,
+  /^apps\/web\/[^/]+\/\.output\//,
   /\/dist\//,
   // Untracked by design.
   /^\.env$/,
@@ -1067,8 +1129,12 @@ assert("every package with tests typechecks them", (failures) => {
   let checked = 0;
 
   for (const base of roots.filter(existsSync)) {
-    for (const name of readdirSync(base)) {
+    const dirs = readdirSync(base).flatMap((name) => {
       const dir = join(base, name);
+      return existsSync(join(dir, "package.json")) ? [dir] : nestedApps(dir);
+    });
+
+    for (const dir of dirs) {
       if (!existsSync(join(dir, "tests"))) continue;
 
       const config = typecheckConfig(dir);
@@ -1442,14 +1508,14 @@ function schemaKeys() {
 
   const found = [];
 
-  for (const name of readdirSync(apps)) {
-    const file = join(apps, name, "src/env.ts");
+  for (const dir of sourceDirs().filter((d) => rel(d).startsWith("apps/"))) {
+    const file = join(dir, "src/env.ts");
     if (!existsSync(file)) continue;
 
     for (const key of readFileSync(file, "utf8").matchAll(
       /^(?:\s{2}|\s{4})([A-Z][A-Z0-9_]*):\s/gm,
     )) {
-      found.push({ app: name, key: key[1] ?? "" });
+      found.push({ app: rel(dir).slice("apps/".length), key: key[1] ?? "" });
     }
   }
 
@@ -1478,7 +1544,7 @@ function composeVariables() {
   return found;
 }
 
-// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/vite.config.ts`
+// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/tanstack/vite.config.ts`
 // does, and a config file is the other thing allowed to touch `process.env`.
 const NOT_A_SCHEMA_KEY_ELSEWHERE = new Set(["WEB_PORT"]);
 
@@ -1526,7 +1592,7 @@ assert("`.env.example` documents every key an app requires", (failures) => {
 const ROOT_ALLOWED = /(\.config\.(ts|mts|js|mjs)|\.d\.ts|^vitest\.setup\.ts)$/;
 // The production entry that forks the web workers: an app's entry, like `main.ts`, not a
 // script anyone runs by hand.
-const ROOT_ENTRIES = new Set(["apps/web/cluster.mjs"]);
+const ROOT_ENTRIES = new Set(["apps/web/tanstack/cluster.mjs", "apps/web/next/cluster.mjs"]);
 
 assert("runnable scripts live in `script/`, and `script/` is typechecked", (failures) => {
   const dirs = sourceDirs();
@@ -1694,7 +1760,7 @@ assert("every permission in the catalog gates a procedure", (failures) => {
   }
 });
 
-// ── 29 — the four shard readers run one algorithm ──────────────────────
+// ── 29 — the shard readers run one algorithm ──────────────────────
 //
 // `DATABASE_SHARD_<n>_URL` is parsed in four places and cannot be parsed in one: each
 // app declares the environment it needs, and the scripts above
@@ -1703,7 +1769,8 @@ assert("every permission in the catalog gates a procedure", (failures) => {
 // an error naming shard 1 as its own missing predecessor.
 
 const SHARD_READERS = [
-  "apps/web/src/env.ts",
+  "apps/web/tanstack/src/env.ts",
+  "apps/web/next/src/env.ts",
   "apps/worker/src/env.ts",
   "apps/realtime/src/env.ts",
   "packages/infrastructure/script/shard-env.ts",
@@ -1731,7 +1798,7 @@ function shardReaderBody(file) {
     .trim();
 }
 
-assert("the four shard readers run one algorithm", (failures) => {
+assert("the shard readers run one algorithm", (failures) => {
   const bodies = new Map();
   let present = 0;
 
@@ -1761,6 +1828,91 @@ assert("the four shard readers run one algorithm", (failures) => {
       failures.push(`${file}: parses shards differently from ${reference[0]}`);
     }
   }
+});
+
+// ── 29b — both web apps read one environment ────────────────────────────────
+//
+// One active web app per deployment, against the same `.env`, so the two schemas are one
+// file in two places: only the framework's server-only marker above the first blank line
+// may differ. A key added to one and not the other is a deploy that boots on one framework.
+
+const WEB_ENVS = ["apps/web/tanstack/src/env.ts", "apps/web/next/src/env.ts"];
+
+assert("both web apps read one environment", (failures) => {
+  const bodies = WEB_ENVS.filter((file) => existsSync(join(ROOT, file))).map((file) => {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    return { file, body: source.slice(source.indexOf("\n\n")) };
+  });
+  if (bodies.length < 2) return "fewer than two web apps to compare";
+
+  const [first, second] = bodies;
+  if (first && second && first.body !== second.body) {
+    failures.push(`${second.file} differs from ${first.file} below the server-only marker`);
+  }
+  return null;
+});
+
+// ── 29c — both web apps serve the same paths ───────────────────────────────
+//
+// Two apps, one product: a page or endpoint added to one and not the other is a feature
+// that exists on one framework only. Compared as URL shapes — a parameter is `:` and a
+// catch-all `*` — so the two routers' file conventions do not matter.
+
+// Deliberate differences, each with its reason. Empty: the two apps are at parity.
+const WEB_PARITY_GAPS = new Map();
+
+// `createFileRoute("/(shell)/docs/$space/$")` → `/docs/:/*`. A layout collapses onto its
+// index, which the set below absorbs.
+function tanstackPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (/[\\/]-[^\\/]*$/.test(file) || file.endsWith(".gen.ts")) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(/createFileRoute\("([^"]+)"\)/g)) {
+      const path = (match[1] ?? "")
+        .replace(/\/\([^)]*\)/g, "")
+        .replace(/\/_[^/]+/g, "")
+        .replace(/\/index$/, "")
+        .replace(/\/\$$/, "/*")
+        .replace(/\/\$[^/]+/g, "/:")
+        .replace(/\/$/, "");
+      out.add(path || "/");
+    }
+  }
+  return out;
+}
+
+// `app/(shell)/docs/[space]/[[...path]]/page.tsx` → `/docs/:/*`.
+function nextPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (!/[\\/](page\.tsx|route\.ts)$/.test(file)) continue;
+    const segments = relative(dir, dirname(file))
+      .split(/[\\/]/)
+      .filter((segment) => segment && !/^\(.*\)$/.test(segment))
+      .map((segment) => (/^\[\[?\.\.\./.test(segment) ? "*" : /^\[/.test(segment) ? ":" : segment));
+    out.add(`/${segments.join("/")}`);
+  }
+  return out;
+}
+
+assert("both web apps serve the same paths", (failures) => {
+  const tanstack = join(ROOT, "apps/web/tanstack/src/route");
+  const next = join(ROOT, "apps/web/next/src/app");
+  if (!existsSync(tanstack) || !existsSync(next)) return "fewer than two web apps to compare";
+
+  const left = tanstackPaths(tanstack);
+  const right = nextPaths(next);
+  for (const path of left) {
+    if (!right.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/tanstack, not by apps/web/next`);
+    }
+  }
+  for (const path of right) {
+    if (!left.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/next, not by apps/web/tanstack`);
+    }
+  }
+  return null;
 });
 
 // ── 30 — absent in lite: it checked widget placement, and widgets left with LT1.2.
@@ -1827,7 +1979,7 @@ const STYLE_COLOUR =
 const CSS_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklab|lab|lch|hwb)\(|\boklch\(/;
 
 assert("no colour outside the twelve", (failures) => {
-  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/src"].map((dir) =>
+  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/tanstack/src"].map((dir) =>
     join(ROOT, dir),
   );
 

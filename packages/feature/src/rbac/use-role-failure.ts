@@ -1,6 +1,8 @@
+"use client";
+
+import { useCallback } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
-import { useCallback } from "../import.js";
 
 // The four reasons a role write refuses, keyed by what `ConflictError` carries.
 const CONFLICT_COPY = Object.freeze({

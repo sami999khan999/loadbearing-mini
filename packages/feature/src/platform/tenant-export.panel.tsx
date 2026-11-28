@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,7 +13,6 @@ import {
   PlatformQueries,
   useApiClient,
   useAppQuery,
-  useState,
 } from "../import.js";
 
 // Every byte the customer owns, as one object per table plus a manifest. The links are

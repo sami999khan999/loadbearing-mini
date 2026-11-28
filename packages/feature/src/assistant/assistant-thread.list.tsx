@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,7 +13,6 @@ import {
   EmptyState,
   useApiClient,
   useAppInfiniteQuery,
-  useMemo,
 } from "../import.js";
 
 export interface AssistantThreadListProps {

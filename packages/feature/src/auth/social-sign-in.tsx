@@ -1,3 +1,5 @@
+"use client";
+
 import { useMessages } from "../i18n/index.js";
 import { type AuthClient, Button, Callout, fieldClassName, SessionMutations } from "../import.js";
 

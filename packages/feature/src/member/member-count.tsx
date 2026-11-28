@@ -1,3 +1,5 @@
+"use client";
+
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import { MemberQueries, useApiClient, useAppQuery } from "../import.js";

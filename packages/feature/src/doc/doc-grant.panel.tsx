@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -17,8 +20,6 @@ import {
   StatusBadge,
   useApiClient,
   useAppQuery,
-  useRef,
-  useState,
 } from "../import.js";
 
 export interface DocGrantPanelProps {

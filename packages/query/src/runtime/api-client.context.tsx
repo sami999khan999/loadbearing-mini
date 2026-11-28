@@ -1,4 +1,7 @@
-import { type ApiClient, createContext, type ReactNode, useContext } from "../import.js";
+"use client";
+
+import { createContext, useContext } from "../client/import.js";
+import type { ApiClient, ReactNode } from "../import.js";
 
 const ApiClientContext = createContext<ApiClient | null>(null);
 

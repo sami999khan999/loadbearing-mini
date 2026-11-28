@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -8,7 +11,6 @@ import {
   type OrganizationId,
   PlatformMutations,
   useApiClient,
-  useState,
 } from "../import.js";
 
 // Typing the slug is the confirmation, and the server compares it too: a check only

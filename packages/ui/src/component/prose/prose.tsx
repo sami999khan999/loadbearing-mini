@@ -1,12 +1,7 @@
-import {
-  IconRegistry,
-  type KeyboardEvent,
-  type MouseEvent,
-  spriteUrl,
-  useEffect,
-  useMemo,
-  useRef,
-} from "../../import.js";
+"use client";
+
+import { useEffect, useMemo, useRef } from "../../client/import.js";
+import { IconRegistry, type KeyboardEvent, type MouseEvent, spriteUrl } from "../../import.js";
 
 export interface ProseProps {
   // Sanitised on the server when the page was published. This component trusts it, so

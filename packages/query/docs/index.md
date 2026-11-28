@@ -72,11 +72,11 @@ packages/query/src/
 split [`contracts`](../../contracts/docs/index.md) has.
 
 > [!IMPORTANT]
-> **The barrel opens with `"use client"`, as only `ui`, `query` and `feature` may.** They are hooks and
-> components end to end; Next's App Router treats modules as Server Components until told otherwise, so
-> a Next page importing from here would fail the build (Vite and TanStack Start ignore it).
-> **Verified:** `head -1 dist/index.js` is `"use client";` — esbuild has dropped top-level directives
-> before, and that regression would break Next silently, at the consumer.
+> **`"use client"` is per file, never on the barrel**, as in `ui` and `feature`. A hook, a context or a
+> component opens with it; a query factory, a key and `createQueryClient` do not. That is what lets a
+> Next server component call `RoleQueries.list(api)` to prefetch, while `useAppQuery` stays client-only.
+> The build is unbundled (`bundle: false`) so each file's directive survives into its own `dist/` file —
+> esbuild drops a directive it bundles. `check-architecture` §7 asserts both the marking and the build.
 
 ## `createQueryClient` is a factory, and that is a correctness boundary
 
@@ -93,7 +93,7 @@ It takes a **constructed** `ApiClient`, never a base URL, so the server can hand
 transport and the browser an HTTP one:
 
 ```ts
-// apps/web/src/router.tsx — the plugin removes the branch that does not apply,
+// apps/web/tanstack/src/router.tsx — the plugin removes the branch that does not apply,
 // along with its imports, which is what keeps the container out of the browser.
 const transport = createIsomorphicFn()
   .client(() => ApiClient.overHttp(Endpoint.rpc, new CookieAuthStrategy()))
@@ -181,12 +181,13 @@ Keys and options never name a transport.
 | Scenario | Changes in this package |
 | --- | --- |
 | TanStack Start + oRPC (today) | — |
+| Next.js + oRPC (today, beside it) | — — a server component calls a query factory to prefetch, since `"use client"` is per file |
 | NestJS + oRPC | nothing — `ApiClient` swaps its link |
 | NestJS + plain REST | nothing — `ApiClient` gets a REST transport |
 | Tauri desktop | imports it unchanged |
 | `apps/worker`, a CLI | does not import it at all |
 
-**SSR router integration stays in `apps/web`** — `routerWithQueryClient` needs the forbidden router
+**SSR router integration stays in each web app** — `routerWithQueryClient` needs the forbidden router
 package, so `query` exports the factory and the app wires it, deliberately: routing is what the desktop
 shell replaces.
 

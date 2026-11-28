@@ -4,7 +4,7 @@
 // process, so a missing environment variable — `env.ts` parses at module load — was
 // invisible until a deploy.
 //
-// Run: node tooling/scripts/boot-smoke.mjs worker | web | realtime
+// Run: node tooling/scripts/boot-smoke.mjs worker | web-tanstack | web-next | realtime
 
 // @ts-check
 
@@ -25,15 +25,22 @@ const APPS = {
     started: '"event":"process.started"',
     stopped: '"event":"process.stopped"',
   },
-  web: {
-    entry: "apps/web/.output/server/index.mjs",
-    build: "pnpm --filter @loadbearing/web build",
+  "web-tanstack": {
+    entry: "apps/web/tanstack/.output/server/index.mjs",
+    build: "pnpm --filter @loadbearing/web-tanstack build",
     // Nitro's own line, and it means a module loaded — which is exactly what `T-032`
     // also meant while every page answered 500. The probe below is the real assertion.
     started: "Listening on:",
     // `/`, not `/api/health`. The health route renders no JSX and reports its
     // dependencies, so it answers 200 through the bug this exists to catch and 503
     // through a dependency nobody started.
+    probe: "/",
+  },
+  "web-next": {
+    entry: "apps/web/next/.next/standalone/apps/web/next/server.js",
+    build: "pnpm --filter @loadbearing/web-next build",
+    // Next's standalone server's own line once it listens; the probe is the real assertion.
+    started: "Ready in",
     probe: "/",
   },
   realtime: {

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AccountClient,
@@ -7,7 +10,6 @@ import {
   Field,
   type FormEvent,
   Input,
-  useState,
 } from "../import.js";
 
 export interface ChangeEmailFormProps {

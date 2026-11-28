@@ -102,6 +102,8 @@ const PACKAGE_ORDER = [
   "api-client",
   "query",
   "feature",
+  "web-shell",
+  "web-server",
 ];
 
 // One space per area, in the order the space list shows them. `folder` publishes one docs
@@ -142,12 +144,14 @@ const SPACES: readonly SpaceSpec[] = Object.freeze([
     title: "Apps",
     icon: "rocket",
     group: "apps",
-    order: ["web", "worker", "realtime"],
+    order: ["web-tanstack", "web-next", "worker", "realtime"],
     description:
-      "The three programs that run: the web app, the background worker and the stream process.",
+      "The programs that run: a web app (TanStack Start or Next.js), the background worker and the stream process.",
     intro: [
-      "The three programs that run. Each is thin: it wires the packages together for one runtime",
-      "and holds no business logic. Each keeps its docs next to its code, in `apps/<name>/docs/`.",
+      "The programs that run: one web app per deployment — TanStack Start or Next.js, the same",
+      "product either way — the background worker and the stream process. Each is thin: it wires",
+      "the packages together for one runtime and holds no business logic. Each keeps its docs",
+      "next to its code, in `apps/<name>/docs/` (`apps/web/tanstack/<framework>/docs/` for a web app).",
     ],
   },
   {
@@ -155,7 +159,7 @@ const SPACES: readonly SpaceSpec[] = Object.freeze([
     title: "Tooling",
     icon: "key",
     group: "tooling",
-    order: ["scripts", "biome-config", "eslint-config", "tsconfig"],
+    order: ["scripts", "web-smoke", "biome-config", "eslint-config", "tsconfig"],
     description:
       "The configuration every package extends and the repository's own scripts: none of it ships.",
     intro: [
@@ -351,9 +355,20 @@ export class DocTreeReader {
     } else if (spec.group) {
       const root = join(this.repoRoot, spec.group);
       if (!DocTreeReader.isFolder(root)) return null;
-      const found = readdirSync(root)
-        .filter((name) => existsSync(join(root, name, "docs", "index.md")))
-        .sort();
+      // `apps/web/tanstack/` holds one app per framework, so a folder with no docs of its own is
+      // read one level deeper: `apps/web/next/docs/` publishes as `web-next`.
+      const folders = new Map<string, string>();
+      for (const name of readdirSync(root)) {
+        if (existsSync(join(root, name, "docs", "index.md"))) {
+          folders.set(name, join(root, name, "docs"));
+        } else if (DocTreeReader.isFolder(join(root, name))) {
+          for (const inner of readdirSync(join(root, name))) {
+            const docs = join(root, name, inner, "docs");
+            if (existsSync(join(docs, "index.md"))) folders.set(`${name}-${inner}`, docs);
+          }
+        }
+      }
+      const found = [...folders.keys()].sort();
       // Listed order first; a docs folder the list does not name still publishes, last.
       const order = spec.order ?? [];
       const names = [
@@ -371,7 +386,8 @@ export class DocTreeReader {
         title: null,
       });
       for (const name of names) {
-        nested(join(root, name, "docs"), DocTreeReader.slugOf(name, `${spec.group}/${name}`));
+        const docs = folders.get(name) ?? join(root, name, "docs");
+        nested(docs, DocTreeReader.slugOf(name, relative(this.repoRoot, docs)));
       }
     }
 

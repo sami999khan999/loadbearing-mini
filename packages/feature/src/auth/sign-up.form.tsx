@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AuthClient,
@@ -8,7 +11,6 @@ import {
   fieldClassName,
   Input,
   SessionMutations,
-  useState,
 } from "../import.js";
 import { PasswordPair, passwordPairReady } from "./password-pair.js";
 

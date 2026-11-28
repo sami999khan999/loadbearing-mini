@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useRef, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -22,9 +25,6 @@ import {
   StatusBadge,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useRef,
-  useState,
 } from "../import.js";
 import { DocNavTree } from "./doc-nav-tree.js";
 import type { RenderDocLink } from "./doc-search.panel.js";

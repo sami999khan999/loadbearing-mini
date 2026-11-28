@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   CommandDialog,
@@ -6,11 +9,7 @@ import {
   type LinkAttributes,
   type ReactNode,
   SearchTrigger,
-  useEffect,
   useHotkey,
-  useMemo,
-  useRef,
-  useState,
 } from "../import.js";
 import { DocNavTree } from "./doc-nav-tree.js";
 

@@ -1,0 +1,5 @@
+{
+  "title": "web-server",
+  "description": "The server half of what both web apps share — the container, the non-page endpoints, the readers behind every first render, and the CORS and security-header rules",
+  "pages": ["index", "reference"]
+}

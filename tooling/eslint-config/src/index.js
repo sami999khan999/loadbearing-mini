@@ -1,7 +1,7 @@
 import tseslint from "typescript-eslint";
 
 const OOP_PACKAGES = [
-  "packages/{core,permissions,errors,observability,contracts,application,infrastructure,auth,composition,api-server,api-client,asset,content}/src/**/*.ts",
+  "packages/{core,permissions,errors,observability,contracts,application,infrastructure,auth,composition,api-server,api-client,asset,content,web-shell,web-server}/src/**/*.ts",
 ];
 
 const LAZY_MESSAGE =
@@ -28,7 +28,11 @@ export default tseslint.config(
 
   // ── Everything: the typed rules Biome cannot run ──
   {
-    files: ["packages/*/src/**/*.{ts,tsx}", "apps/*/src/**/*.{ts,tsx}"],
+    files: [
+      "packages/*/src/**/*.{ts,tsx}",
+      "apps/*/src/**/*.{ts,tsx}",
+      "apps/web/*/src/**/*.{ts,tsx}",
+    ],
     extends: [...tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
@@ -91,7 +95,7 @@ export default tseslint.config(
               name: "@tanstack/react-router",
               allowTypeImports: true,
               message:
-                "Routing lives in apps/web. Pass navigation in as an onNavigate prop or an href string.",
+                "Routing lives in apps/web/*. Pass navigation in as an onNavigate prop or an href string.",
             },
             {
               name: "@loadbearing/content",
@@ -108,7 +112,7 @@ export default tseslint.config(
   // ── never lazy-load by permission (docs/opinions/visibility.md, rule 9) ──
   // Route splitting is the router's; a component-level lazy() only adds a waterfall.
   {
-    files: ["packages/feature/src/**/*.{ts,tsx}", "apps/web/src/**/*.{ts,tsx}"],
+    files: ["packages/feature/src/**/*.{ts,tsx}", "apps/web/*/src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -151,7 +155,7 @@ export default tseslint.config(
 
   // ── email copy is server-only: it exists for apps/worker's digests ──
   {
-    files: ["packages/{ui,query}/src/**/*.{ts,tsx}", "apps/web/src/**/*.{ts,tsx}"],
+    files: ["packages/{ui,query}/src/**/*.{ts,tsx}", "apps/web/*/src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -177,7 +181,7 @@ export default tseslint.config(
   // off for the route directory and nowhere else. `src/server/**` keeps it: a transport
   // handler throwing a non-Error is a real bug.
   {
-    files: ["apps/*/src/route/**/*.{ts,tsx}"],
+    files: ["apps/*/src/route/**/*.{ts,tsx}", "apps/web/*/src/route/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/only-throw-error": "off",
     },

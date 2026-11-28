@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -9,7 +12,6 @@ import {
   StatusBadge,
   useApiClient,
   useAppQuery,
-  useState,
 } from "../import.js";
 
 // The incident switch: a module off is gone for every org, whatever its plan. Mounted on

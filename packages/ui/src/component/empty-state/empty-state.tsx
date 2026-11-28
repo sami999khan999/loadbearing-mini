@@ -1,3 +1,5 @@
+"use client";
+
 import type { IconName, ReactNode } from "../../import.js";
 import { Icon } from "../icon/index.js";
 

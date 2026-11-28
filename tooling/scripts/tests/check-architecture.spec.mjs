@@ -143,7 +143,7 @@ describe("the fixture harness", () => {
   it("reports every assertion, and none of them fails on a clean tree", async () => {
     const results = await run();
 
-    expect(results).toHaveLength(32);
+    expect(results).toHaveLength(35);
     for (const { name, status } of results) {
       expect(status, `${name} failed on the base fixture`).not.toBe("✗");
     }
@@ -305,6 +305,111 @@ describe('7 — "use client" only in ui, query, feature', () => {
         "packages/ui/src/index.ts": '"use client";\nexport {};\n',
       }),
       '`"use client"` only in ui, query, feature',
+    );
+  });
+});
+
+describe('7 — "use client" is per file in the client packages', () => {
+  const NAME = '`"use client"` is per file in ui, query, feature, and survives the build';
+  const CLIENT = '"use client";\nexport const Card = () => null;\n';
+
+  it("passes a marked component beside a plain barrel and its built copy", async () => {
+    passes(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/index.ts": 'export { Card } from "./card.js";\n',
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": CLIENT,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a directive on a barrel, which makes every export client", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/index.ts": '"use client";\nexport {};\n',
+      }),
+      NAME,
+      "is a barrel",
+    );
+  });
+
+  it("catches a hook or a component with no directive", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/use-thing.ts": "export const useThing = () => useState(0);\n",
+      }),
+      NAME,
+      "must open with",
+    );
+  });
+
+  it("catches a build that dropped the directive", async () => {
+    fails(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": "export const Card = () => null;\n",
+      }),
+      NAME,
+      "lost its",
+    );
+  });
+});
+
+describe("29b — both web apps read one environment", () => {
+  const NAME = "both web apps read one environment";
+  const BODY = "\n\nconst Schema = z.object({\n    DATABASE_URL: z.url(),\n});\n";
+
+  it("passes two files that differ only in the marker above the first blank line", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY}`,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a key one app's schema has and the other's does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY.replace("z.url(),", "z.url(),\n    EXTRA: z.string(),")}`,
+      }),
+      NAME,
+      "differs from",
+    );
+  });
+});
+
+describe("29c — both web apps serve the same paths", () => {
+  const NAME = "both web apps serve the same paths";
+  const ROUTE = (id) => `export const Route = createFileRoute("${id}")({});\n`;
+
+  it("passes a TanStack route and a Next page with the same shape", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/route/(app)/_authenticated/docs/$space/$.tsx": ROUTE(
+          "/(app)/_authenticated/docs/$space/$",
+        ),
+        "apps/web/next/src/app/(app)/docs/[space]/[[...path]]/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a page one app serves and the other does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/route/(app)/roles.tsx": ROUTE("/(app)/roles"),
+        "apps/web/next/src/app/(app)/members/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+      "/roles: served by apps/web/tanstack, not by apps/web/next",
     );
   });
 });
@@ -1073,7 +1178,8 @@ describe("25 — .env.example documents every key an app requires", () => {
   function tree(example, schema) {
     return {
       ".env.example": example,
-      "apps/web/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
+      "apps/web/tanstack/package.json": PKG("web-tanstack"),
+      "apps/web/tanstack/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
     };
   }
 
@@ -1300,8 +1406,8 @@ describe("28 — every permission in the catalog gates a procedure", () => {
   });
 });
 
-describe("29 — the four shard readers run one algorithm", () => {
-  const NAME = "the four shard readers run one algorithm";
+describe("29 — the shard readers run one algorithm", () => {
+  const NAME = "the shard readers run one algorithm";
 
   // The rule all four carry, written once here. A fixture varies one copy of it.
   const reader = (guard) =>

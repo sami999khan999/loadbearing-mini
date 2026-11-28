@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -7,7 +10,6 @@ import {
   Input,
   RoleMutations,
   useApiClient,
-  useState,
 } from "../import.js";
 import { useRoleFailure } from "./use-role-failure.js";
 

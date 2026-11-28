@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,7 +13,6 @@ import {
   readerClassName,
   useApiClient,
   useAppQuery,
-  useState,
 } from "../import.js";
 
 // Private spaces whose author has left the organization. A manager sees each one's slug

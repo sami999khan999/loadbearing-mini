@@ -27,15 +27,25 @@ const compose = (profiles, rest) =>
 /** @type {Step} */
 const BUILD_PACKAGES = { command: "pnpm", args: ["build:packages"] };
 
-const APPS = ["web", "worker", "realtime"];
+const APPS = ["web-tanstack", "web-next", "worker", "realtime"];
+// One web app runs per deployment, so a whole stack names one: `pnpm dev` is the TanStack
+// app's, `pnpm dev next` the Next app's. Both against the same worker and stream process.
+/** @param {string} web @returns {Step} */
+const stack = (web) => ({
+  command: "pnpm",
+  args: [
+    ...[web, "worker", "realtime"].flatMap((app) => ["--filter", `@loadbearing/${app}`]),
+    "--parallel",
+    "run",
+    "dev",
+  ],
+});
 
 /** @type {Record<string, Record<string, (rest: readonly string[]) => readonly Step[]>>} */
 const TASKS = {
   dev: {
-    "": () => [
-      BUILD_PACKAGES,
-      { command: "pnpm", args: ["--filter", "./apps/*", "--parallel", "run", "dev"] },
-    ],
+    "": () => [BUILD_PACKAGES, stack("web-tanstack")],
+    next: () => [BUILD_PACKAGES, stack("web-next")],
     ...Object.fromEntries(APPS.map((app) => [app, () => [BUILD_PACKAGES, run(app, "dev")]])),
   },
   check: {
@@ -79,12 +89,14 @@ const TASKS = {
   },
   smoke: {
     "": () => [run("infrastructure", "smoke")],
-    web: () => [run("web", "smoke")],
+    // One shared suite, booting whichever web app is named: see tooling/web-smoke.
+    "web-tanstack": () => [run("web-smoke", "smoke:tanstack")],
+    "web-next": () => [run("web-smoke", "smoke:next")],
   },
 };
 
 // The commands `pnpm <area> <task> [args]` runs, in order. A task that takes no name is
-// keyed `""`, so `pnpm dev` and `pnpm dev web` are both one table lookup.
+// keyed `""`, so `pnpm dev` and `pnpm dev web-tanstack` are both one table lookup.
 /** @param {string} area @param {readonly string[]} argv @returns {readonly Step[]} */
 export function plan(area, argv) {
   const tasks = TASKS[area];

@@ -1,4 +1,7 @@
+"use client";
+
 import { useCapabilities } from "../auth/index.js";
+import { useMemo, useRef, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -18,9 +21,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useRef,
-  useState,
 } from "../import.js";
 
 export interface ApiKeyListProps {

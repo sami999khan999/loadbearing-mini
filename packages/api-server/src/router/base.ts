@@ -39,7 +39,7 @@ export const principalMiddleware = base.middleware(async ({ context, next, path 
   if (!principal) throw new UnauthorizedError();
 
   // Defence in depth, failing **closed**: a procedure with no permission mapping is
-  // denied. See apps/web/docs/reference/enforcement-surfaces.md.
+  // denied. See apps/web/tanstack/docs/reference/enforcement-surfaces.md.
   const required = ProcedurePermissions.required(path.join("."));
   if (!required) throw new ForbiddenError(path.join("."));
 
@@ -132,7 +132,7 @@ function withTransport<T>(
 }
 
 // Inside the chain rather than at the adapter, because an adapter-level interceptor has
-// no `traceId` and no request-scoped logger. See apps/web/docs/reference/enforcement-surfaces.md.
+// no `traceId` and no request-scoped logger. See apps/web/tanstack/docs/reference/enforcement-surfaces.md.
 export const errorMiddleware = os
   .$context<{ traceId: TraceId; log: Logger }>()
   .middleware(async ({ context, next, path }) => {

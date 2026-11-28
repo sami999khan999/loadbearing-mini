@@ -1,3 +1,5 @@
+"use client";
+
 import { GlassScroll, type GlassScrollTheme, type ReactNode } from "../../import.js";
 
 // Every colour is a mix of the twelve, so the bar follows the theme and the mode with no

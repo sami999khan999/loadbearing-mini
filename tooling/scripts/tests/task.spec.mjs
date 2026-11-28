@@ -13,11 +13,15 @@ describe("plan", () => {
   it("builds the packages before starting every app, or one", () => {
     expect(line("dev")).toEqual([
       "pnpm build:packages",
-      "pnpm --filter ./apps/* --parallel run dev",
+      "pnpm --filter @loadbearing/web-tanstack --filter @loadbearing/worker --filter @loadbearing/realtime --parallel run dev",
     ]);
-    expect(line("dev", "web")).toEqual([
+    expect(line("dev", "next")).toEqual([
       "pnpm build:packages",
-      "pnpm --filter @loadbearing/web run dev",
+      "pnpm --filter @loadbearing/web-next --filter @loadbearing/worker --filter @loadbearing/realtime --parallel run dev",
+    ]);
+    expect(line("dev", "web-tanstack")).toEqual([
+      "pnpm build:packages",
+      "pnpm --filter @loadbearing/web-tanstack run dev",
     ]);
   });
 

@@ -1,0 +1,5 @@
+{
+  "title": "web-smoke",
+  "description": "The web smoke suite both web apps share",
+  "pages": ["index"]
+}

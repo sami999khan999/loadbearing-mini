@@ -1,15 +1,14 @@
-import {
-  type ClientNamespace,
-  createContext,
-  type MessageParams,
-  type MessageStore,
-  type NamespaceKeys,
-  type ReactNode,
-  type ShellNamespace,
-  type Translator,
-  useCallback,
-  useContext,
-  useSyncExternalStore,
+"use client";
+
+import { createContext, useCallback, useContext, useSyncExternalStore } from "../client/import.js";
+import type {
+  ClientNamespace,
+  MessageParams,
+  MessageStore,
+  NamespaceKeys,
+  ReactNode,
+  ShellNamespace,
+  Translator,
 } from "../import.js";
 
 const MessageContext = createContext<Translator | null>(null);

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AccountClient,
@@ -10,7 +13,6 @@ import {
   fieldClassName,
   Input,
   QrCode,
-  useState,
 } from "../import.js";
 
 // Password, then scan, then prove it scanned. The third step is not ceremony: enabling

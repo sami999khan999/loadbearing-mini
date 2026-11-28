@@ -5,7 +5,7 @@ description: PageScrollbar — the glass overlay for the page and the themed thi
 
 # Scrollbar
 
-`PageScrollbar` is mounted once, in `apps/web/src/route/__root.tsx`. It wraps `GlassScroll` from
+`PageScrollbar` is mounted once, in `apps/web/tanstack/src/route/__root.tsx`. It wraps `GlassScroll` from
 [`glass-scroll`](https://github.com/sami999khan999/glass_scroll) with `scope="all"`.
 
 | Where | What draws the bar |
