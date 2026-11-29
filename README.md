@@ -4,7 +4,7 @@
 
 **The big kit with the scale stores removed and every seam kept.**
 
-TanStack Start + oRPC · standalone worker · realtime stream process · Postgres + pgvector ·<br>
+TanStack Start or Next.js + oRPC · standalone worker · realtime stream process · Postgres + pgvector ·<br>
 one Redis (cache + queue) · S3 · logs to stdout
 
 <br>
@@ -14,6 +14,7 @@ one Redis (cache + queue) · S3 · logs to stdout
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TanStack Start](https://img.shields.io/badge/TanStack-Start-FF4154?style=flat-square&logo=reactquery&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Postgres-pgvector-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-one%20instance-FF4438?style=flat-square&logo=redis&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -27,22 +28,25 @@ one Redis (cache + queue) · S3 · logs to stdout
 
 ## ✦ Highlights
 
-- **🧱 Layered, port-and-adapter packages** — sixteen `@loadbearing/*` packages, dependencies one way;
+- **🧱 Layered, port-and-adapter packages** — eighteen `@loadbearing/*` packages, dependencies one way;
   the domain names no framework and never logs, enforced by CI.
 - **🗄️ Small today, ready to shard** — one node runs, but every tenant table is partitioned by
   `organization_id`, every repository declares its placement, every connection is written for
   pgBouncer.
+- **⚡ Two web apps, one stack** — TanStack Start in `apps/web/tanstack`, Next.js App Router in
+  `apps/web/next`: the same pages, endpoints and env, shared through `web-shell` and `web-server`;
+  `check architecture` fails if the two drift.
 - **🔐 Auth, RBAC and entitlements** — Better Auth sessions, organizations with four system roles,
   per-plan entitlements and feature flags, all enforced on the server.
 - **📬 One send path** — every mail is a BullMQ job the worker renders and sends with retries,
   backoff and a rate limiter; never from inside a request.
 - **🎨 Six themes, twelve colours** — `pnpm check contrast` checks 154 pairings against WCAG AA.
-- **🛡️ 31 architecture assertions** — `pnpm check architecture` catches what typecheck, lint and tests
+- **🛡️ 35 architecture assertions** — `pnpm check architecture` catches what typecheck, lint and tests
   miss.
 
 | Layer | Choice |
 |---|---|
-| **Web** | TanStack Start · React 19 · Tailwind 4 · oRPC |
+| **Web** | TanStack Start or Next.js 16 (App Router) · React 19 · Tailwind 4 · oRPC |
 | **Processes** | one web app — `apps/web/tanstack` or `apps/web/next` · `apps/worker` · `apps/realtime` |
 | **Database** | Postgres + pgvector · Drizzle ORM · one node, dialled directly |
 | **Cache & queue** | One Redis under `noeviction`, still read through two env names · BullMQ |
@@ -60,7 +64,8 @@ A package imports from its left, never its right:
 flowchart LR
   errors --> core --> permissions & observability --> contracts --> asset & content
   asset & content --> application --> infrastructure --> auth --> composition --> api-server
-  api-server --> ui --> api-client --> query --> feature --> apps["apps/{web,worker,realtime}"]
+  api-server --> ui --> api-client --> query --> feature --> web-shell --> web-server
+  web-server --> apps["apps/{web/tanstack,web/next,worker,realtime}"]
 ```
 
 `application` is the domain (no framework, no logging); `infrastructure` is organised by vendor
@@ -78,12 +83,13 @@ node -e "require('fs').copyFileSync('.env.example', '.env')"   # then set AUTH_S
 pnpm infra up                                                  # the whole local stack
 pnpm db migrate && pnpm seed:dev
 pnpm dev                                                       # web + worker + realtime
+pnpm dev next                                                  # the same, with the Next app
 ```
 
 Open **http://localhost:23000/sign-up**; the verification mail lands in Mailpit at
 **http://localhost:28025**.
 
-- **`.env`:** copy the template whole — `apps/web/tanstack/src/env.ts` parses the full schema at load, so a
+- **`.env`:** copy the template whole — each web app's `src/env.ts` parses the full schema at load, so a
   missing key fails boot. Set a real `AUTH_SECRET` (`openssl rand -hex 32`); `change-me` is too
   short. Search needs no key: `EMBEDDING_PROVIDER=none` is Postgres full-text, `openai` or `gemini`
   switch to embeddings ([reference/embedding](packages/infrastructure/docs/reference/embedding.md)).
@@ -127,8 +133,9 @@ and accept in another browser profile — that `member` is sent to `/forbidden` 
 ## ✦ Before committing
 
 ```bash
-pnpm check architecture   # needs pnpm build:packages + a web build, or two assertions skip
+pnpm check architecture   # needs pnpm build:packages and both web builds, or assertions skip
 pnpm typecheck && pnpm lint && pnpm test
+pnpm smoke web-tanstack && pnpm smoke web-next   # one suite, against each web app
 ```
 
 | Symptom | Cause |
@@ -149,6 +156,7 @@ Same packages, scope and rules; different stores running.
 | Logs | stdout → Alloy → Loki | stdout |
 | Analytics | ClickHouse, behind a flag | not built |
 | Retention | archive-then-drop to S3 `cold/` | partitions kept, never dropped |
+| Web apps | TanStack Start and Next.js | TanStack Start and Next.js |
 | Widgets and zones | ✅ | not built |
 | Seams | ✅ all built | ✅ all built |
 | Host ports | `1xxxx` | `2xxxx` |
