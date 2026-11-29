@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -18,9 +21,6 @@ import {
   StatusBadge,
   Textarea,
   useApiClient,
-  useEffect,
-  useRef,
-  useState,
 } from "../import.js";
 import { DocAccessPanel } from "./doc-access.panel.js";
 

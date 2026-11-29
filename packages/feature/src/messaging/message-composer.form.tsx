@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -9,8 +12,6 @@ import {
   Select,
   Textarea,
   useApiClient,
-  useRef,
-  useState,
 } from "../import.js";
 import { MentionText } from "./mention-text.js";
 

@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "apps/web/*"
   - "packages/*"
   - "tooling/*"
 
@@ -29,6 +30,9 @@ catalog:
   # plugin is the only entry point and neither ships.
   tailwindcss: ^4.3.3
   "@tailwindcss/vite": ^4.3.3
+  # The same compiler through PostCSS, for the Next app: Next owns its build, and PostCSS
+  # is the hook it offers. Kept on the same line as the Vite plugin.
+  "@tailwindcss/postcss": ^4.3.3
   tsx: ^4.19.0
   rimraf: ^6.0.1
   vitest: ^3.1.4
@@ -139,7 +143,7 @@ catalog:
   # React-scoped group, and `check-architecture.mjs` asserts it.
   # ════════════════════════════════════════════════════════════════════════════
 
-  # ── the transport seam — packages/api-server and apps/*/src/server/ only ──
+  # ── the transport seam — packages/{api-server,web-server} and apps/*/src/server/ only ──
   #    Ships fetch, node, and Nest adapters. The adapters stay in the apps; the
   #    router half is `api-server`, so two apps can mount one chain.
   #
@@ -179,12 +183,19 @@ catalog:
   #    `nitro` is a **separate, swappable** entry, not something react-start bundles:
   #    it is the deployment adapter that turns `vite build` into a `.output/` a Node
   #    host can run, and `@cloudflare/vite-plugin` or the Netlify plugin replaces it
-  #    one line at a time. Nothing in `apps/web/src/` may name it — the API endpoints
+  #    one line at a time. Nothing in `apps/web/tanstack/src/` may name it — the API endpoints
   #    are Start server routes precisely so the host stays this replaceable (24).
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-start": ^1.168.60
   "@tanstack/router-cli": ^1.167.33
   nitro: 3.0.260610-beta
+
+  # ── Next-scoped — apps/web/next only, never a package ──
+  #    The second front end, beside the TanStack group above. Swapping one for the
+  #    other replaces its group and nothing in packages/. `server-only` is Next's own
+  #    marker, the counterpart of `@tanstack/react-start/server-only`.
+  next: ^16.4.6
+  server-only: ^0.0.1
 
   # ── desktop-scoped — apps/desktop only ──
   "@tauri-apps/api": ^2.9.0

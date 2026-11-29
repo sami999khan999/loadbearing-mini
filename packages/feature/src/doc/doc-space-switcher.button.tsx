@@ -1,5 +1,8 @@
+"use client";
+
+import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
-import { type DocSpaceDto, Menu, type MenuOption, useMemo } from "../import.js";
+import { type DocSpaceDto, Menu, type MenuOption } from "../import.js";
 import { DocNavTree } from "./doc-nav-tree.js";
 
 export interface DocSpaceSwitcherButtonProps {

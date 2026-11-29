@@ -1,4 +1,7 @@
+"use client";
+
 import { useCapabilities, useIsPlatformOrganization } from "../auth/index.js";
+import { useCallback, useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Callout,
@@ -13,8 +16,6 @@ import {
   StatusBadge,
   useApiClient,
   useAppQuery,
-  useCallback,
-  useMemo,
 } from "../import.js";
 import { type MatrixSubject, PermissionMatrix } from "./permission-matrix.js";
 import { useRoleFailure } from "./use-role-failure.js";

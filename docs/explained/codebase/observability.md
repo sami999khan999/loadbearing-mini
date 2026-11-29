@@ -16,7 +16,7 @@ This is diagnostics only. Business facts (who did what) go to the audit log in P
 | Folder | `packages/observability/` |
 | Files | 30 |
 | Uses | [Core](core.md), [Errors](errors.md) |
-| Used by | [Infrastructure (the real adapters)](infrastructure.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [The web app](app-web.md), [The realtime app](app-realtime.md) |
+| Used by | [Infrastructure (the real adapters)](infrastructure.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The realtime app](app-realtime.md) |
 
 ## Every file
 

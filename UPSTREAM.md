@@ -41,6 +41,7 @@ from the right place.
 | 2026-11-12 | Messaging, at the big kit's parity: threads, reactions, files, presence, typing, mentions and grouped notifications. Not `26.4`: lite keeps every message month | big kit `dev`, as of `fe7382e8` |
 | 2026-11-24 | The seed in `src/pg/seed/` (`seed:dev` / `seed:prod`, the repository's docs in both), `script/` folders with §26 guarding package roots, and one root command per area. `pnpm infra up` takes no profile: lite's stack has none | big kit working tree, same day |
 | 2026-11-28 | The platform Settings page: assistant, embedding and Google sign-in keys, models and limits saved over `.env`, `SETTINGS_SECRET_KEY`, and the `SecretCipher` the big kit's mail servers brought, without those | big kit `dev`, `85d5179a..9bf8ed74` |
+| 2026-11-29 | The Next.js app beside the TanStack one: `apps/web/{tanstack,next}`, `@loadbearing/web-shell` and `web-server`, the routers in `api-server`, `"use client"` per file in `ui`/`query`/`feature`, the parity and env checks, and the shared `tooling/web-smoke`. Lite's pages only — no analytics, widgets, or the six scale platform pages | big kit `dev`, `bd099902..4030f904` |
 
 ## Added in lite, owed to the big kit
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { BaseTooltip, type ReactElement } from "../../import.js";
 import { usePortalContainer } from "../../theme/index.js";
 

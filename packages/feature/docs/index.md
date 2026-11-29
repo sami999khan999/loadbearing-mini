@@ -17,14 +17,14 @@ these under its own router.
 | | |
 | --- | --- |
 | **Package** | `@loadbearing/feature` (private, never published) |
-| **Entrypoint** | `src/index.ts` — opens with `"use client"` |
+| **Entrypoint** | `src/index.ts`. `"use client"` is per file: every component and hook, never the barrel |
 | **Depends on** | `content`, `contracts`, `errors`, `permissions`, `query`, `ui` |
 | **Type-only** | `api-client` — a `devDependency`, because `AuthClient` arrives as a prop |
 | **Peers** | `react`, `react-dom` |
 
 ```
 packages/feature/src/
-├── index.ts                                → "use client" on line 1
+├── index.ts                                → no directive; each component carries its own
 ├── import.ts                               → the two bans, made visible
 ├── i18n/                                   → MessageProvider, useMessages, useTranslator
 ├── error/                                  → useErrorMessage

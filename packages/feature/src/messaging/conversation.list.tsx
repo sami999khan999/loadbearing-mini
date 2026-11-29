@@ -1,4 +1,7 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -14,7 +17,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppInfiniteQuery,
-  useMemo,
 } from "../import.js";
 
 export interface ConversationListProps {

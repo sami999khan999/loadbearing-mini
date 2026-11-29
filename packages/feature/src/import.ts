@@ -175,15 +175,7 @@ export {
 export { diffLines } from "diff";
 
 // ── react ────────────────────────────────────────────────────────────────────
-export {
-  createContext,
-  type FormEvent,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
+export type {
+  FormEvent,
+  ReactNode,
 } from "react";

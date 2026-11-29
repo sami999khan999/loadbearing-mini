@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
 import { BaseRadio, BaseRadioGroup } from "../../import.js";
 import type { ModeKey } from "../../theme/index.js";

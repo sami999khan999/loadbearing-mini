@@ -34,8 +34,9 @@ This page is the run book: what to write, what to check, what to commit.
    | queries | `packages/query/src/rbac/role.queries.ts` |
    | copy | `packages/content/src/message/{en,bn}/role.ts` |
    | components | `packages/feature/src/rbac/` |
-   | router | `apps/web/src/server/orpc/role.router.ts` |
-   | route | `apps/web/src/route/(app)/_authenticated/settings/roles.tsx` |
+   | router | `packages/api-server/src/router/role.router.ts` |
+   | route | `apps/web/tanstack/src/route/(app)/_authenticated/settings/roles.tsx` |
+   | page (Next) | `apps/web/next/src/app/(app)/(authenticated)/settings/roles/{page,roles.screen}.tsx` |
 
 3. Decide the subject noun. It is singular, kebab-case in paths, and the **same word in every
    package** — `contracts/src/lead/`, `application/src/lead/`, `query/src/lead/`,
@@ -182,19 +183,28 @@ src/<subject>/<component-name>.tsx
 
 `feature` may not import routing. Pass navigation in as an `onNavigate` prop or an `href` string.
 
-### 11 — Transport (`apps/web`)
+### 11 — Transport (`packages/api-server`)
 
 ```
-src/server/orpc/<subject>.router.ts    three lines per procedure
-src/server/orpc/app.router.ts          mount it — the shape mirrors `contract`
+src/router/<subject>.router.ts    three lines per procedure
+src/router/app.router.ts          mount it — the shape mirrors `contract`
 ```
 
-### 12 — Route + wiring
+Both web apps mount `appRouter` through `@loadbearing/web-server`, so a router is written once.
+
+### 12 — Route + wiring, in both web apps
 
 ```
-apps/web/src/route/(app)/_authenticated/<subject>/    compose the components
-packages/composition/src/container/container.ts  expose the new use-cases
+apps/web/tanstack/src/route/(app)/_authenticated/<subject>/    compose the components
+apps/web/next/src/app/(app)/(authenticated)/<subject>/         page.tsx + <subject>.screen.tsx
+packages/composition/src/container/container.ts                expose the new use-cases
 ```
+
+**Both apps, in the same change.** `check-architecture` fails while one serves a path the other
+does not. The Next page is two files: `page.tsx` calls `Guard.permission(key)` — every page, since a
+layout does not run again on a client navigation — and `Guard.load(scope, [...Shell.AUTHENTICATED,
+...MESSAGES], [prefetches])`, then renders `<PageScope>` around the screen, which composes the same
+`feature` components the TanStack route does. See `apps/web/next/docs/reference/data-loading.md`.
 
 The route needs `staticData.messages` and its loader's `ensure(["<subject>"])`. A route that forgets them renders raw keys rather than
 throwing, which is what makes the omission visible in review instead of at 3am.
@@ -218,7 +228,8 @@ working, not a bug.
 
 ```bash
 pnpm build:packages
-pnpm --filter @loadbearing/web build
+pnpm --filter @loadbearing/web-tanstack build
+pnpm --filter @loadbearing/web-next build
 pnpm check architecture      # a "○ skipped" line is unverified, not passed
 pnpm typecheck && pnpm lint && pnpm test
 ```

@@ -27,7 +27,7 @@ upstream:packages/ui/src/zone/
 upstream:packages/query/src/widget/
 upstream:packages/feature/src/widget/
 upstream:packages/feature/src/dashboard/
-upstream:apps/web/src/route/(app)/_authenticated/settings/widgets.tsx
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/settings/widgets.tsx
 ```
 
 **Migrations to read:** `0047_widget_preferences`, `0048_widget_grants`.

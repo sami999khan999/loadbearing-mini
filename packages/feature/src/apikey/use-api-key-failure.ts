@@ -1,6 +1,8 @@
+"use client";
+
+import { useCallback } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
-import { useCallback } from "../import.js";
 
 // The two keys the middleware itself refuses on. A FORBIDDEN naming anything else came
 // from the use-case, and means "not a scope you hold" rather than "not you".

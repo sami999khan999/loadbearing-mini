@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
-import { type IconName, type ReactNode, useEffect, useId, useState } from "../../import.js";
+import { useEffect, useId, useState } from "../../client/import.js";
+import type { IconName, ReactNode } from "../../import.js";
 import { Icon } from "../icon/index.js";
 
 export type NavTreeKind = "section" | "page" | "link";

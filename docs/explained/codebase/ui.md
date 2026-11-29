@@ -16,7 +16,7 @@ Every colour is one of twelve named tokens, and six themes (slate, forest, graph
 | Folder | `packages/ui/` |
 | Files | 127 |
 | Uses | [Assets](asset.md), [Permissions](permissions.md) |
-| Used by | [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md) |
+| Used by | [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

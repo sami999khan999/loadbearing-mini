@@ -1,3 +1,5 @@
+"use client";
+
 import type { CapabilitySet, PermissionKey, ReactNode } from "../../import.js";
 
 export interface CanProps {

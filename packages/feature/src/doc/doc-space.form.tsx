@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -15,7 +18,6 @@ import {
   Select,
   ThemeRegistry,
   useApiClient,
-  useState,
 } from "../import.js";
 import { DocAccessPanel } from "./doc-access.panel.js";
 

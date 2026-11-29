@@ -1,11 +1,7 @@
-import {
-  type ApiClient,
-  type RealtimeMessage,
-  useEffect,
-  useQueryClient,
-  useRef,
-  useState,
-} from "../import.js";
+"use client";
+
+import { useEffect, useRef, useState } from "../client/import.js";
+import { type ApiClient, type RealtimeMessage, useQueryClient } from "../import.js";
 import { QueryKeys } from "../key/index.js";
 import { RealtimeRefetch, RealtimeStream } from "../realtime/index.js";
 import { MessagingQueries } from "./messaging.queries.js";

@@ -1,4 +1,5 @@
 export {
+  appRouter,
   authed,
   base,
   correlationMiddleware,

@@ -1,3 +1,5 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
 import { useMessages } from "../i18n/index.js";
 import {

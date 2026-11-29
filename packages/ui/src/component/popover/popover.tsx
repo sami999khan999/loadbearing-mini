@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
 import { BasePopover, type ReactNode } from "../../import.js";
 import { usePortalContainer } from "../../theme/index.js";

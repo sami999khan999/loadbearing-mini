@@ -120,7 +120,7 @@ today.** One line per shell, typed against its generated router, would close the
 checking the readable table, never replacing it:
 
 ```ts
-// e.g. apps/web/src/route/-nav-routes.ts — nobody reads this, it only has to pass
+// e.g. apps/web/tanstack/src/route/-nav-routes.ts — nobody reads this, it only has to pass
 const _routesExist: Readonly<Record<AppRoute, true>> = /* built from routeTree */;
 ```
 

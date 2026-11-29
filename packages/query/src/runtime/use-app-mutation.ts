@@ -1,3 +1,5 @@
+"use client";
+
 import { type UseMutationOptions, useMutation, useQueryClient } from "../import.js";
 
 // One optimistic edit, against one key. Declared rather than written by hand at each call

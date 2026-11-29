@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -9,8 +12,6 @@ import {
   fieldClassName,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 import { type DocDiffKind, type DocDiffLine, DocLineDiff } from "./doc-line-diff.js";
 

@@ -1,12 +1,8 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
-import {
-  type AuthClient,
-  Button,
-  Callout,
-  type FormEvent,
-  SessionMutations,
-  useState,
-} from "../import.js";
+import { type AuthClient, Button, Callout, type FormEvent, SessionMutations } from "../import.js";
 import { PasswordPair, passwordPairReady } from "./password-pair.js";
 
 export interface ResetPasswordFormProps {

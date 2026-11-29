@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -16,9 +19,6 @@ import {
   readerClassName,
   Sidebar,
   Toc,
-  useEffect,
-  useMemo,
-  useState,
 } from "../import.js";
 import { type DocAppearance, DocAppearancePanel } from "./doc-appearance.panel.js";
 import { DocCopyButton } from "./doc-copy.button.js";

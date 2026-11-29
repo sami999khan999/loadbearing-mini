@@ -1,4 +1,7 @@
+"use client";
+
 import { useCapabilities, useSession } from "../auth/index.js";
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -17,8 +20,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 import { EffectivePermissionsInspector } from "../rbac/index.js";
 import { useAssignableRoles } from "./use-assignable-roles.js";

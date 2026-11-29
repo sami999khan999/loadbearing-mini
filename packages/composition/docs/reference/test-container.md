@@ -41,8 +41,8 @@ loud. No subpath export ([Imports](../../../../docs/opinions/imports.md)).
 `Container` shake the rest out. Check after touching the barrel:
 
 ```bash
-pnpm --filter @loadbearing/web build
-grep -rl "InMemoryVectorStore\|TestContainer" apps/web/.output/   # nothing
+pnpm --filter @loadbearing/web-tanstack build
+grep -rl "InMemoryVectorStore\|TestContainer" apps/web/tanstack/.output/   # nothing
 ```
 
 **`packages/application` cannot use it** — `composition` imports `application`, so the reverse edge

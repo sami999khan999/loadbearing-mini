@@ -110,14 +110,14 @@ under a separator per source, workspace packages before npm.
   `import.ts` alone — e.g. the ban on `application` importing `HTTP_STATUS` is checked at the one
   line that could introduce it.
 
-### Apps have one too, and `apps/web` has two
+### Apps have one too, and a web app has two or three
 
 The rule is about a `src/` tree. `apps/worker/src/import.ts` replaced `@loadbearing/composition`
 imported in ten files and `bullmq` in nine.
 
 **`apps/web` splits its surface on the server-only boundary.** `src/import.ts` is client-safe;
 `src/server/import.ts` is the only one that may name `@loadbearing/composition` and what is beneath
-it (`apps/web/src/**` is banned from those, `apps/web/src/server/**` exempt). One surface would give
+it (`apps/web/tanstack/src/**` is banned from those, `apps/web/tanstack/src/server/**` exempt). One surface would give
 every route component an edge into the server graph and leave bundle cleanliness to tree-shaking. A
 server-only package appearing on the first file *is* the leak.
 
@@ -127,12 +127,21 @@ deleted):
 | Exemption | Why |
 |---|---|
 | `apps/*/src/env.ts` keeps its own imports | It carries `import "@tanstack/react-start/server-only"`, and a side-effect import cannot be re-exported. Same rule in both apps. |
-| `@tanstack/react-router` is direct inside `apps/web/src/route/**` | The route generator only sees import declarations with that literal specifier; import `createFileRoute` from a surface and it **prepends its own** — a duplicate binding on every generation. |
-| `@tanstack/react-start` and `/server` are direct in `apps/web/src/server/*.fn.ts` | A server function's stub ships to the browser, so a re-exported `/server` entry is a live client-graph edge and Start's import protection fails the build. |
+| `@tanstack/react-router` is direct inside `apps/web/tanstack/src/route/**` | The route generator only sees import declarations with that literal specifier; import `createFileRoute` from a surface and it **prepends its own** — a duplicate binding on every generation. |
+| `@tanstack/react-start` and `/server` are direct in `apps/web/tanstack/src/server/*.fn.ts` | A server function's stub ships to the browser, so a re-exported `/server` entry is a live client-graph edge and Start's import protection fails the build. |
 
 That is why the two `*.fn.ts` files read `~/import.ts`, not the server surface beside them: their
 graph is genuinely both, and `container.js` reaches them as a relative import inside the handler,
 which the compiler removes.
+
+### React's client API has its own surface
+
+**A Next server component may not import a module that imports `useState` — or `createContext`,
+`useEffect` and the rest — from React.** The build fails naming the hook. So in `ui`, `query`, `feature`
+and the Next app, React's client API is written once in `src/client/import.ts`, which opens with
+`"use client"`, and `src/import.ts` keeps only what both halves may read. A hook or component imports
+from both; a query factory or a registry from the first alone, which is what lets a server component
+call it. The TanStack app needs no third surface — Vite ignores the directive — and has none.
 
 ## `.js` extensions on every relative import
 

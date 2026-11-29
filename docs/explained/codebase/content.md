@@ -16,7 +16,7 @@ Every word a user reads, in English and Bengali, split by screen area (namespace
 | Folder | `packages/content/` |
 | Files | 70 |
 | Uses | [Assets](asset.md), [Errors](errors.md), [Permissions](permissions.md) |
-| Used by | [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md) |
+| Used by | [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Menu,
@@ -6,7 +9,6 @@ import {
   type ThemeKey,
   ThemeRegistry,
   ThemeToggle,
-  useMemo,
 } from "../import.js";
 
 export interface DocAppearance {

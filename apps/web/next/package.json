@@ -1,0 +1,42 @@
+{
+  "name": "@loadbearing/web-next",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../../.env script/next.mjs dev",
+    "build": "node script/next.mjs build && node script/standalone.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "clean": "rimraf .next",
+    "start": "node --env-file-if-exists=../../../.env cluster.mjs"
+  },
+  "dependencies": {
+    "@loadbearing/api-client": "workspace:*",
+    "@loadbearing/content": "workspace:*",
+    "@loadbearing/contracts": "workspace:*",
+    "@loadbearing/feature": "workspace:*",
+    "@loadbearing/permissions": "workspace:*",
+    "@loadbearing/query": "workspace:*",
+    "@loadbearing/ui": "workspace:*",
+    "@loadbearing/web-server": "workspace:*",
+    "@loadbearing/web-shell": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@loadbearing/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "rimraf": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

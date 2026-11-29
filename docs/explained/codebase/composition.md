@@ -16,7 +16,7 @@ It also ships `TestContainer` and the in-memory fakes (`fake/`), so use-case tes
 | Folder | `packages/composition/` |
 | Files | 63 |
 | Uses | [Application (the business logic)](application.md), [Auth](auth.md), [Content](content.md), [Contracts](contracts.md), [Core](core.md), [Errors](errors.md), [Infrastructure (the real adapters)](infrastructure.md), [Observability](observability.md), [Permissions](permissions.md) |
-| Used by | [API server](api-server.md), [The web app](app-web.md), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
+| Used by | [API server](api-server.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
 
 ## Every file
 

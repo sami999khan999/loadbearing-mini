@@ -1,4 +1,7 @@
+"use client";
+
 import { useCapabilities } from "../auth/index.js";
+import { useMemo, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   ApiKeyMutations,
@@ -11,8 +14,6 @@ import {
   type PermissionKey,
   PermissionRegistry,
   useApiClient,
-  useMemo,
-  useState,
 } from "../import.js";
 import { useApiKeyFailure } from "./use-api-key-failure.js";
 

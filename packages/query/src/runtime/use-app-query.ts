@@ -1,3 +1,5 @@
+"use client";
+
 import { type QueryKey, type UseQueryOptions, type UseQueryResult, useQuery } from "../import.js";
 
 // A pass-through so `feature` can read through a defined query without naming the cache

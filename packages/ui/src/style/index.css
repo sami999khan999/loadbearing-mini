@@ -1,5 +1,5 @@
 /* The package's one stylesheet, which the app's Tailwind build imports
-   (apps/web/src/style/app.css). It is Tailwind source, never linked alone: the tokens are
+   (apps/web/tanstack/src/style/app.css). It is Tailwind source, never linked alone: the tokens are
    theme blocks. @import lines come first because CSS requires it. */
 
 /* What a design is built on: the sizes, the twelve colours per theme, and the twelve as

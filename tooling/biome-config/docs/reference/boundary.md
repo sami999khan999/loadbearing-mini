@@ -19,7 +19,7 @@ of three independent defences.
 ```json
 {
   "includes": ["packages/ui/**", "packages/feature/**", "packages/query/**", "packages/errors/**",
-               "packages/content/**", "packages/asset/**", "apps/web/src/**"],
+               "packages/content/**", "packages/asset/**", "apps/web/tanstack/src/**"],
   "linter": { "rules": { "style": { "noRestrictedImports": { "level": "error", "options": {
     "paths": {
       "@loadbearing/infrastructure": "Server-only. Cross the boundary via @loadbearing/contracts.",
@@ -50,13 +50,13 @@ isomorphic by construction (Zod schemas, I/O-free entities, the oRPC contract).
 
 ```json
 {
-  "includes": ["apps/web/src/server/**", "**/*.server.ts"],
+  "includes": ["apps/web/tanstack/src/server/**", "**/*.server.ts"],
   "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
 }
 ```
 
 **One directory and one filename suffix** — narrowness is the design: a file's path answers whether it
-may touch the database. `apps/web/src/server/**` holds the whole transport layer (container, oRPC base
+may touch the database. `apps/web/tanstack/src/server/**` holds the whole transport layer (container, oRPC base
 and routers, error interceptor, in-process SSR client); `**/*.server.ts` is the per-file opt-out for a
 server-only helper beside its route.
 
@@ -119,13 +119,13 @@ echo 'import { Database } from "@loadbearing/infrastructure";' > packages/featur
 pnpm exec biome lint packages/feature/src/probe.ts
 
 # must PASS — escape hatch
-echo 'import { Database } from "@loadbearing/infrastructure";' > apps/web/src/server/probe.ts
-pnpm exec biome lint apps/web/src/server/probe.ts
+echo 'import { Database } from "@loadbearing/infrastructure";' > apps/web/tanstack/src/server/probe.ts
+pnpm exec biome lint apps/web/tanstack/src/server/probe.ts
 
 # must ERROR, then PASS
 echo 'const x = process.env.FOO;' > packages/ui/src/probe.ts
-echo 'const x = process.env.FOO;' > apps/web/src/env.ts
-pnpm exec biome lint packages/ui/src/probe.ts apps/web/src/env.ts
+echo 'const x = process.env.FOO;' > apps/web/tanstack/src/env.ts
+pnpm exec biome lint packages/ui/src/probe.ts apps/web/tanstack/src/env.ts
 ```
 
 ---

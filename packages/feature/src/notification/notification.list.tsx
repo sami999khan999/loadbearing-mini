@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -13,8 +16,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppInfiniteQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 
 export interface NotificationListProps {

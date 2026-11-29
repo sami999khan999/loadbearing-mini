@@ -1,15 +1,13 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
+import { useEffect, useId, useMemo, useRef, useState } from "../../client/import.js";
 import {
   BaseDialog,
   type IconName,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
 } from "../../import.js";
 import { usePortalContainer } from "../../theme/index.js";
 import { Icon } from "../icon/index.js";

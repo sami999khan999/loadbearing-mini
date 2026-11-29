@@ -1,11 +1,13 @@
+"use client";
+
 import { useCapabilities } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import {
   type PermissionKey,
   type RoleDto,
   RoleQueries,
   useApiClient,
   useAppQuery,
-  useMemo,
 } from "../import.js";
 
 export interface AssignableRoles {

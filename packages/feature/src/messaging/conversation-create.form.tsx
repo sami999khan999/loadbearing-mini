@@ -1,4 +1,7 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -13,8 +16,6 @@ import {
   MessagingMutations,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 
 export interface ConversationCreateFormProps {

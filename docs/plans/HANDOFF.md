@@ -18,7 +18,7 @@ pnpm install
 pnpm infra up
 pnpm build:packages                       # before db migrate — it imports dist/
 pnpm db migrate && pnpm seed:dev
-pnpm --filter @loadbearing/web build      # generates the route tree typecheck needs
+pnpm --filter @loadbearing/web-tanstack build      # generates the route tree typecheck needs
 pnpm -r --no-bail run typecheck
 CI= node tooling/scripts/check-architecture.mjs
 ```
@@ -31,7 +31,7 @@ Run the whole block after any backlog item, and once at the end.
 pnpm install
 node tooling/scripts/compose.mjs up -d --remove-orphans   # five containers
 pnpm build:packages
-pnpm --filter @loadbearing/web build
+pnpm --filter @loadbearing/web-tanstack build
 pnpm db migrate && pnpm seed:dev
 pnpm -r --no-bail run typecheck
 pnpm lint

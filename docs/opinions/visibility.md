@@ -82,7 +82,7 @@ Six from the original design, four added here.
 
 The mount point is a **zone**, never a surface ([Vocabulary](vocabulary.md), with the flag, widget
 and zone key grammars). The four places a permission is checked are
-[enforcement surfaces](../../apps/web/docs/reference/enforcement-surfaces.md); `<Widget>` is a second
+[enforcement surfaces](../../apps/web/tanstack/docs/reference/enforcement-surfaces.md); `<Widget>` is a second
 form of the fourth and, like `<Can>`, not the gate. Why a platform admin is a tenant owner only in
 the platform organization: [platform scope](../../packages/permissions/docs/reference/platform-scope.md).
 

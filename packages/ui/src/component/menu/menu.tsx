@@ -1,3 +1,5 @@
+"use client";
+
 import { Select, type SelectOption } from "../select/index.js";
 
 export type MenuOption = SelectOption;

@@ -1,3 +1,5 @@
+"use client";
+
 import { type IconName, spriteUrl } from "../../import.js";
 
 export interface IconProps {

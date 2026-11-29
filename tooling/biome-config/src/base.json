@@ -78,7 +78,8 @@
         "packages/errors/**",
         "packages/content/**",
         "packages/asset/**",
-        "apps/web/src/**"
+        "packages/web-shell/**",
+        "apps/web/*/src/**"
       ],
       "linter": {
         "rules": {
@@ -92,6 +93,7 @@
                   "@loadbearing/composition": "Server-only. Cross the boundary via @loadbearing/contracts.",
                   "@loadbearing/application": "Server-only. Cross the boundary via @loadbearing/contracts.",
                   "@loadbearing/api-server": "Server-only. Cross the boundary via @loadbearing/contracts.",
+                  "@loadbearing/web-server": "Server-only. Import it from the app's src/server/ only.",
                   "drizzle-orm": "Server-only dependency. It must never appear in a client bundle.",
                   "pg": "Server-only dependency. It must never appear in a client bundle.",
                   "ioredis": "Server-only dependency. It must never appear in a client bundle.",
@@ -105,7 +107,7 @@
       }
     },
     {
-      "includes": ["apps/web/src/server/**", "**/*.server.ts"],
+      "includes": ["apps/web/*/src/server/**", "**/*.server.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -115,7 +117,7 @@
       }
     },
     {
-      "includes": ["apps/*/src/env.ts"],
+      "includes": ["apps/*/src/env.ts", "apps/web/*/src/env.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -138,12 +140,18 @@
         "apps/*/*.config.mts",
         "apps/*/*.config.js",
         "apps/*/*.config.mjs",
+        "apps/web/*/*.config.ts",
+        "apps/web/*/*.config.mts",
+        "apps/web/*/*.config.js",
+        "apps/web/*/*.config.mjs",
         "packages/*/script/**",
-        "apps/web/tests/smoke/support/server.ts",
+        "apps/web/*/script/**",
+        "tooling/web-smoke/tests/support/server.ts",
         "packages/composition/tests/support/config.ts",
         "packages/infrastructure/tests/support/database.ts",
-        "apps/web/cluster.mjs",
+        "apps/web/*/cluster.mjs",
         "tooling/scripts/boot-smoke.mjs",
+        "tooling/web-smoke/*.config.ts",
         "tooling/scripts/check-architecture.mjs"
       ],
       "linter": {

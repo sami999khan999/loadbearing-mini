@@ -87,7 +87,7 @@ line in the container. Nothing above it notices.
 
 **The server-only boundary.** Database code, secrets and the container must never end up in a
 browser bundle. Lint rules forbid the browser packages (`ui`, `query`, `feature`, `content`,
-`asset`, `errors`) from importing server packages. In the web app, only `apps/web/src/server/` and
+`asset`, `errors`) from importing server packages. In the web app, only `apps/web/tanstack/src/server/` and
 files named `*.server.ts` may touch server code, and a CI check looks for server code in the built
 browser bundle.
 
@@ -151,7 +151,7 @@ Here is what happens, start to finish, when an admin invites a teammate.
 
 ## Pages and server rendering
 
-The web app is built on **TanStack Start**. Each file in `apps/web/src/route/` is one URL.
+The web app is built on **TanStack Start**. Each file in `apps/web/tanstack/src/route/` is one URL.
 
 When a page is requested:
 
@@ -173,7 +173,7 @@ namespaces (`auth`, `doc`, `platform`, …), and a page loads only the ones it n
 and each write declares which reads it makes stale. Some writes update the screen instantly and roll
 back if the server says no.
 
-**Production.** `apps/web/cluster.mjs` runs one web process per CPU core and replaces any that crash.
+**Production.** `apps/web/tanstack/cluster.mjs` runs one web process per CPU core and replaces any that crash.
 
 ## Who you are: sign-in and sessions
 

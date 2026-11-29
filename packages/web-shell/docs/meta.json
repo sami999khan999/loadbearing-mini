@@ -1,0 +1,5 @@
+{
+  "title": "web-shell",
+  "description": "What both web apps share in the browser and neither framework shapes — the SSR stores, the same-origin endpoints, the route-access answers and the doc cache rule",
+  "pages": ["index", "reference"]
+}

@@ -1,12 +1,12 @@
+"use client";
+
+import { useEffect, useRef, useState } from "../client/import.js";
 import {
   type ApiClient,
   type AssistantFrame,
   type AssistantSourceDto,
   type AssistantStatus,
-  useEffect,
   useQueryClient,
-  useRef,
-  useState,
 } from "../import.js";
 import { QueryKeys } from "../key/index.js";
 import { RealtimeStream } from "../realtime/index.js";

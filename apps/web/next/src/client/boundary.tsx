@@ -1,0 +1,52 @@
+"use client";
+
+import { Button, Callout, EmptyState, useErrorMessage, useMessages } from "~/import.js";
+
+// What a thrown error renders as. The copy comes from the code the server sent, so a
+// FORBIDDEN reads as a permission problem rather than as a generic failure.
+export function ErrorBoundary({ error, reset }: { error: unknown; reset: () => void }) {
+  const { t } = useMessages("common");
+  const describe = useErrorMessage();
+  const failure = describe(error);
+
+  return (
+    <main>
+      <EmptyState
+        icon="x"
+        title={failure?.message ?? t("state.error")}
+        action={<Button onClick={reset}>{t("action.retry")}</Button>}
+      />
+      {
+        // A validation failure carries one sentence per field, and losing them here is
+        // how a form error becomes "something went wrong".
+        failure?.fields.map((sentence) => (
+          <Callout key={sentence} tone="danger">
+            {sentence}
+          </Callout>
+        ))
+      }
+    </main>
+  );
+}
+
+// A route that does not exist is `NOT_FOUND`, and gets the catalog's sentence for it.
+export function NotFound() {
+  const { t } = useMessages("common");
+
+  return (
+    <main>
+      <EmptyState icon="search" title={t("error.notFound")} />
+    </main>
+  );
+}
+
+// What a subtree renders while its server half runs.
+export function Pending() {
+  const { t } = useMessages("common");
+
+  return (
+    <main>
+      <EmptyState icon="clock" title={t("state.loading")} />
+    </main>
+  );
+}

@@ -1,3 +1,5 @@
+"use client";
+
 import { useMessages } from "../i18n/index.js";
 import { Card, CardGrid, type DocSpaceDto, EmptyState } from "../import.js";
 import { DocNavTree } from "./doc-nav-tree.js";

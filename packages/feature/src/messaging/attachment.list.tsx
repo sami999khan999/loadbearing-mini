@@ -1,3 +1,5 @@
+"use client";
+
 import { useMessages } from "../i18n/index.js";
 import { Button, type MessageDto, MessagingMutations, useApiClient } from "../import.js";
 

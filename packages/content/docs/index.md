@@ -131,12 +131,12 @@ once the one error with an inline sentence, renders from `error.serverOnly`
 | `media/` — `MediaResolver`, `StaticMediaResolver` | ✅ final |
 | `collection/nav/` — `NavContract`, `navItems` | ✅ final |
 | `message/catalog.server.ts` — `SERVER_CATALOG` | ✅ final; `Container` and `TestContainer` pass it to `StaticContentSource` |
-| `translator/message-store.ts` — `MessageStore` | ✅ final; `apps/web/src/router.tsx` constructs it, `feature`'s `MessageProvider` reads it |
+| `translator/message-store.ts` — `MessageStore` | ✅ final; `apps/web/tanstack/src/router.tsx` constructs it, `feature`'s `MessageProvider` reads it |
 | `bundled-content.source.ts` — `BundledContentSource` | ☐ lands with a second shell, which is a plan |
 
 **`SERVER_CATALOG` spreads `CLIENT_CATALOG` and adds `email`** with **static** imports — a dynamic
 specifier makes rollup emit a chunk into public assets even after tree-shaking. So
-`apps/web/src/router.tsx` constructs `new StaticContentSource()` bare, and only
+`apps/web/tanstack/src/router.tsx` constructs `new StaticContentSource()` bare, and only
 [`Container`](../../composition/docs/reference/container.md) passes the server catalog. Adding a namespace
 is additive ([namespace](reference/namespace.md#adding-a-namespace)).
 

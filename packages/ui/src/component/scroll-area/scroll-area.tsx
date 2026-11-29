@@ -1,3 +1,5 @@
+"use client";
+
 import { GlassScrollArea, type ReactNode } from "../../import.js";
 
 export interface ScrollAreaProps {

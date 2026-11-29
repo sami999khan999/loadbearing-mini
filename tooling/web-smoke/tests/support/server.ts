@@ -1,0 +1,151 @@
+import { Client } from "pg";
+// A relative import within `tooling/`: `boot-app.mjs` is a sibling package's script, and
+// naming `@loadbearing/scripts` would add a manifest edge for one helper.
+// @ts-expect-error — a plain `.mjs` helper with no declaration file beside it.
+import { bootApp, freePort } from "../../../scripts/boot-app.mjs";
+
+const ROOT = new URL("../../../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+
+// Every address this suite creates. The sweep is keyed on it, so a run killed half way
+// through cannot leave a half-verified user for the next one to collide with.
+export const SMOKE_DOMAIN = "web-smoke.test";
+
+interface Booted {
+  readonly stop: () => void;
+}
+
+const booted: Booted[] = [];
+
+// These override the ambient environment, not fill gaps in it: a `.env` that sets
+// `AUTH_ENROLMENT_MODE=bootstrap` would otherwise turn the expected founder into a member.
+const DECIDED = {
+  AUTH_SECRET: "web-smoke-secret-at-least-thirty-two-characters",
+  AUTH_SESSION_MAX_AGE_SECONDS: "604800",
+  AUTH_DESKTOP_SESSION_MAX_AGE_SECONDS: "2592000",
+  AUTH_COOKIE_CACHE_MAX_AGE_SECONDS: "60",
+  // Both load-bearing. Verification is what makes the mail leg real, and `personal`
+  // makes each sign-up the owner of its own tenant — so a spec can invite.
+  AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
+  AUTH_ENROLMENT_MODE: "personal",
+  EMAIL_FROM: "smoke@web-smoke.test",
+  EMBEDDING_MODEL: "text-embedding-3-small",
+  EMBEDDING_DIMENSIONS: "1536",
+};
+
+// **`LOG_LEVEL` is deliberately not here.** The worker is waited on by a line it emits
+// at `info`, and quietening the process you are watching waits out the whole timeout.
+// ──
+// Everything else — database, both Redis instances, S3, SMTP — is inherited: those are
+// the running stack's, and a suite that invented them would be testing itself.
+const childEnv = (port: number): NodeJS.ProcessEnv => ({
+  ...process.env,
+  ...DECIDED,
+  PORT: String(port),
+  // Built from the port the kernel just handed out, so all three agree — a mismatch
+  // here is a sign-in that sets a cookie the next request does not send.
+  AUTH_URL: `http://127.0.0.1:${port}`,
+  APP_BASE_URL: `http://127.0.0.1:${port}`,
+  AUTH_TRUSTED_ORIGINS: `http://127.0.0.1:${port}`,
+});
+
+// Which web app the run boots: one per deployment, so the suite is run once for each.
+const WEB_ENTRY = {
+  tanstack: "apps/web/tanstack/.output/server/index.mjs",
+  next: "apps/web/next/.next/standalone/apps/web/next/server.js",
+} as const;
+const app = process.env.WEB_APP === "next" ? "next" : "tanstack";
+
+let startedAt = new Date();
+
+export default async function setup({
+  provide,
+}: {
+  provide: (key: string, value: unknown) => void;
+}) {
+  startedAt = new Date();
+  const port = (await freePort()) as number;
+
+  // The worker first: a sign-up publishes a mail job, and a job with nobody consuming
+  // it is a verification link that never arrives.
+  const worker = await bootApp({
+    entry: `${ROOT}apps/worker/dist/main.js`,
+    started: '"event":"process.started"',
+    cwd: ROOT,
+    // The web child's env, so a mail's link names the server the spec is signed in to.
+    env: childEnv(port),
+  });
+  booted.push(worker as Booted);
+
+  const web = await bootApp({
+    entry: `${ROOT}${WEB_ENTRY[app]}`,
+    // The socket, not the server's own line: under vitest the child's pipes deliver
+    // nothing here, and a page that answers is the better signal anyway.
+    ready: async () => (await fetch(`http://127.0.0.1:${port}/`)).ok,
+    cwd: ROOT,
+    env: childEnv(port),
+  });
+  booted.push(web as Booted);
+
+  // Streams are this process's alone: `/api/rpc` no longer serves `realtime.*`. Its own
+  // port, as in production, where the proxy is what puts both behind one origin.
+  const realtimePort = (await freePort()) as number;
+  const realtime = await bootApp({
+    entry: `${ROOT}apps/realtime/dist/main.js`,
+    ready: async () => (await fetch(`http://127.0.0.1:${realtimePort}/healthz`)).ok,
+    cwd: ROOT,
+    env: { ...childEnv(port), REALTIME_PORT: String(realtimePort) },
+  });
+  booted.push(realtime as Booted);
+
+  provide("baseUrl", `http://127.0.0.1:${port}`);
+  provide("realtimeUrl", `http://127.0.0.1:${realtimePort}`);
+
+  return async () => {
+    for (const each of booted) each.stop();
+    await sweep();
+  };
+}
+
+// The same answer `packages/infrastructure` gives: one sweep, keyed on what this suite
+// creates, run whether or not the specs got as far as cleaning up after themselves.
+async function sweep(): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const like = `%@${SMOKE_DOMAIN}`;
+
+  try {
+    await client.connect();
+
+    // Tenants first, or a leftover `personal` organization aborts the projection. By start
+    // time, not a membership join: a join cannot see one whose members are already gone.
+    const orphaned = await client.query<{ id: string }>(
+      `select o.id from organizations o
+         where o.created_at >= $2
+           and not exists (select 1 from memberships m join users u on u.id = m.user_id
+                            where m.organization_id = o.id and u.email not like $1)`,
+      [like, startedAt],
+    );
+
+    const ids = orphaned.rows.map((row) => row.id);
+    if (ids.length > 0) {
+      // The placement goes with it. Nothing cascades here: `shard_assignments` is keyed
+      // on a text shard key and carries no foreign key, by design.
+      await client.query("delete from shard_assignments where shard_key = any($1::text[])", [ids]);
+      await client.query("delete from organizations where id = any($1::uuid[])", [ids]);
+    }
+
+    // Better Auth's own tables carry no foreign key back to `users`, so these are
+    // ordered by dependency rather than left to a cascade.
+    await client.query(
+      "delete from sessions where user_id in (select id from users where email like $1)",
+      [like],
+    );
+    await client.query("delete from verifications where identifier like $1", [like]);
+    await client.query(
+      "delete from accounts where user_id in (select id from users where email like $1)",
+      [like],
+    );
+    await client.query("delete from users where email like $1", [like]);
+  } finally {
+    await client.end();
+  }
+}

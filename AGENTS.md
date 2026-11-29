@@ -1,7 +1,7 @@
 # loadbearing lite
 
-A pnpm-workspace starter kit for a smaller project: a TanStack Start web app, a standalone worker
-and a stream process that holds every open browser stream, over a layered, port-and-adapter package
+A pnpm-workspace starter kit for a smaller project: one web app — TanStack Start or Next.js, the same
+product, one per deployment — a standalone worker and a stream process that holds every open browser stream, over a layered, port-and-adapter package
 graph. Postgres + pgvector on one node, one Redis (cache and queue share it, both env vars kept),
 S3, logs to stdout.
 
@@ -41,7 +41,8 @@ pnpm check architecture            # what typecheck, lint and tests all miss
 pnpm typecheck && pnpm lint && pnpm test
 ```
 
-On a clean clone, `pnpm build:packages && pnpm --filter @loadbearing/web build` first. A `○ skipped`
+On a clean clone, `pnpm build:packages` and both web apps' builds (`--filter @loadbearing/web-tanstack`,
+`--filter @loadbearing/web-next`) first. A `○ skipped`
 line is unverified, not passed. Every other command is in
 [`docs/ai/rules/workflow.md`](docs/ai/rules/workflow.md).
 

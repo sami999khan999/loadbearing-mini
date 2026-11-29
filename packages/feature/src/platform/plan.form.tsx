@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -11,8 +14,6 @@ import {
   type PlanDto,
   PlatformMutations,
   useApiClient,
-  useMemo,
-  useState,
 } from "../import.js";
 
 export interface PlanFormProps {

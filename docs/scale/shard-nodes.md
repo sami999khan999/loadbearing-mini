@@ -45,7 +45,7 @@ upstream:packages/application/src/platform/inspect-shard-map.use-case.ts
 upstream:packages/application/src/platform/shard-map.reader.ts
 upstream:packages/infrastructure/src/pg/repository/pg-shard-map.reader.ts
 upstream:packages/feature/src/platform/shard-map.panel.tsx
-upstream:apps/web/src/route/(app)/_authenticated/platform/shards.tsx
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/platform/shards.tsx
 ```
 
 Compare anything else under `upstream:packages/application/src/port/shard*`,

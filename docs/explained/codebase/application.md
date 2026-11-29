@@ -18,7 +18,7 @@ Folders by subject: `ai`, `apikey`, `doc`, `flag`, `mail`, `member`, `notificati
 | Folder | `packages/application/` |
 | Files | 248 |
 | Uses | [Content](content.md), [Contracts](contracts.md), [Core](core.md), [Errors](errors.md), [Permissions](permissions.md) |
-| Used by | [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [The web app](app-web.md), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
+| Used by | [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The worker](app-worker.md), [The realtime app](app-realtime.md) |
 
 ## Every file
 

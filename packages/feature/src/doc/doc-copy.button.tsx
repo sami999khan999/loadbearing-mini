@@ -1,5 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
-import { Button, Icon, useEffect, useState } from "../import.js";
+import { Button, Icon } from "../import.js";
 
 export interface DocCopyButtonProps {
   readonly markdown: string;

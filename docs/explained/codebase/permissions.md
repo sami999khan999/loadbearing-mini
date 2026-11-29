@@ -18,7 +18,7 @@ The rules it enforces: deny by default, a denial always beats a grant, the plan 
 | Folder | `packages/permissions/` |
 | Files | 53 |
 | Uses | nothing else in the workspace |
-| Used by | [Contracts](contracts.md), [Content](content.md), [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [UI (the design system)](ui.md), [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md), [The worker](app-worker.md) |
+| Used by | [Contracts](contracts.md), [Content](content.md), [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Auth](auth.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [UI (the design system)](ui.md), [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)), [The worker](app-worker.md) |
 
 ## Every file
 

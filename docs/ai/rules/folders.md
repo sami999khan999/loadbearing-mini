@@ -23,8 +23,8 @@ description: What src/ may hold, role folders vs subject folders, and the two ex
 - **Every folder under `docs/` has an `index.md`** unless it holds no Markdown. `reference/` is
   exempt: its parent index names every page and `meta.json` orders them. A CI assertion.
 - **An app's root is closed; only framework-resolved files stay loose** — `main.ts`, `env.ts`,
-  and `apps/web`'s `router.tsx`, `endpoint.ts`, `route-tree.gen.ts`. Startup assembly goes in
-  `bootstrap/`.
+  the TanStack app's `router.tsx`, `start.ts`, `route-tree.gen.ts`, and the Next app's `proxy.ts`.
+  Startup assembly goes in `bootstrap/`.
 - **Build-time artefacts and runnable scripts sit above `src/`,** and **runnable scripts sit in
   `script/`, never loose at the package root:** `infrastructure/script/{migrate,seed-dev,seed-prod}.ts`,
   `auth/script/tables.ts`, `asset/script/build-sprite.mjs`. A root holds the manifest, tool configs

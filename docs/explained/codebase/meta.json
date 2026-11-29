@@ -22,7 +22,10 @@
     "api-client",
     "query",
     "feature",
-    "app-web",
+    "web-shell",
+    "web-server",
+    "app-web-tanstack",
+    "app-web-next",
     "app-worker",
     "app-realtime"
   ]

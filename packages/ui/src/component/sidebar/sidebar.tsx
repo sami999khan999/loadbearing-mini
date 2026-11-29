@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
-import { BaseDialog, type ReactNode, useEffect, useSyncExternalStore } from "../../import.js";
+import { useEffect, useSyncExternalStore } from "../../client/import.js";
+import { BaseDialog, type ReactNode } from "../../import.js";
 import { usePortalContainer } from "../../theme/index.js";
 import { buttonClassName } from "../button/index.js";
 import { Icon } from "../icon/index.js";

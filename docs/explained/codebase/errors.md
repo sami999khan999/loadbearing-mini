@@ -16,7 +16,7 @@ Anything thrown anywhere passes through `ErrorNormalizer` before it is logged, s
 | Folder | `packages/errors/` |
 | Files | 35 |
 | Uses | nothing else in the workspace |
-| Used by | [Core](core.md), [Observability](observability.md), [Contracts](contracts.md), [Content](content.md), [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [API client](api-client.md), [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web app](app-web.md) |
+| Used by | [Core](core.md), [Observability](observability.md), [Contracts](contracts.md), [Content](content.md), [Application (the business logic)](application.md), [Infrastructure (the real adapters)](infrastructure.md), [Composition (the wiring)](composition.md), [API server](api-server.md), [API client](api-client.md), [Query (data fetching and caching)](query.md), [Feature (the screens' building blocks)](feature.md), [The web apps](app-web-tanstack.md) ([TanStack](app-web-tanstack.md), [Next.js](app-web-next.md)) |
 
 ## Every file
 

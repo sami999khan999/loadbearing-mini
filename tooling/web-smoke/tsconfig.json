@@ -1,0 +1,5 @@
+{
+  "extends": "@loadbearing/tsconfig/node-esm.json",
+  "compilerOptions": { "noEmit": true, "declaration": false, "declarationMap": false },
+  "include": ["tests/**/*.ts", "*.config.ts"]
+}

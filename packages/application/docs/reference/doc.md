@@ -170,7 +170,7 @@ readers and CDNs). Only open branches and near-viewport sections render.
 | Render of the largest page | 792 ms | 563–1,201 ms, p95 7 ms |
 
 **Those were flattered:** a CommonJS shim loaded a second React, so production SSR failed cheaply on any
-Base UI page. Nitro now traces `react` and `react-dom` (`apps/web/vite.config.ts`). 2026-10-02, one
+Base UI page. Nitro now traces `react` and `react-dom` (`apps/web/tanstack/vite.config.ts`). 2026-10-02, one
 production process, same machine:
 
 | Path | Req/s |

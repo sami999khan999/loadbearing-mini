@@ -17,14 +17,15 @@ description: Kebab-case everywhere, the closed set of role suffixes, one class p
   `.plugin` `.router` `.interceptor` `.consumer` `.schedule` `.error` `.schema` `.config`
   `.manifest`. Catalog fragments: `.permissions` `.errors` `.events` `.actions` `.gate` `.routes`
   `.flags` `.widgets` `.data`. Client: `.form` `.list` `.panel` `.button` `.notice` `.setup`
-  `.inspector` `.guard` `.context` `.client` `.queries` `.mutations` `.fn` `.server`. And `.spec`.
+  `.inspector` `.guard` `.context` `.client` `.queries` `.mutations` `.fn` `.server` `.screen`. And `.spec`.
 - **Only the role takes the dot; technology joins with a hyphen:** `redis-cache.store.ts`, never
   `redis.cache-store.ts` (that spells the role `cache-store`, and `*.store.ts` misses it).
 - **No layer role → plain kebab-case:** `permission-registry.ts`, `clock.ts`.
 - **Two exemptions to subject-first:** use-cases lead with the verb (`reactivate-task.use-case.ts`);
   implementations lead with the technology (`pg-vector.store.ts`, `loki-log.reader.ts`).
-- **Framework-dictated filenames win.** In `apps/web/src/route/` TanStack's conventions apply — a
-  `-` prefix marks a file as *not* a route.
+- **Framework-dictated filenames win.** In `apps/web/tanstack/src/route/` TanStack's conventions apply — a
+  `-` prefix marks a file as *not* a route. In `apps/web/next/src/app/` Next's do — `page.tsx`,
+  `layout.tsx`, `route.ts`, `[param]/`, `(group)/` — and a page's client half is `<subject>.screen.tsx`.
 - **Banned:** `utils.ts`, `helpers.ts`, `common.ts`, `misc.ts`. A barrel re-exports, never holds logic.
 - **Tests mirror `src/` and never live in it:** `src/error/app.error.ts` →
   `tests/error/app.error.spec.ts`. `*.stories.tsx` is not a test and stays in `src/`.

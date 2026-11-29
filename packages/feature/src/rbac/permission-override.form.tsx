@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -11,7 +14,6 @@ import {
   PermissionRegistry,
   Select,
   useApiClient,
-  useState,
 } from "../import.js";
 
 export interface PermissionOverrideFormProps {

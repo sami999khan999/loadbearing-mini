@@ -15,7 +15,7 @@ Two mechanical rules:
 | | |
 | --- | --- |
 | **Package** | `@loadbearing/ui` (private, never published) |
-| **Entrypoint** | `src/index.ts` (opens with `"use client"`), plus `./style.css` |
+| **Entrypoint** | `src/index.ts`, plus `./style.css`. `"use client"` is per file: every component, never the barrel |
 | **Depends on** | `@loadbearing/asset`, the only runtime workspace dependency; `@base-ui/react` for behaviour, and `clsx` with `tailwind-merge` behind `cn` |
 | **Type-only** | `@loadbearing/permissions`, a `devDependency` because both imports are erased |
 | **Peers** | `react`, `react-dom` |
@@ -28,7 +28,7 @@ packages/ui/
 ├── ui.d.ts                    ← declare module "*.svg"; named in tsconfig `include`
 ├── vitest.setup.ts            ← afterEach(cleanup)
 └── src/
-    ├── index.ts               ← "use client" on line 1; re-exports the four groups below
+    ├── index.ts               ← re-exports the four groups below; no directive (§7)
     ├── import.ts              ← every outside module, written once
     ├── component/             ← every exported component, one folder each
     │   ├── index.ts           ← names every component export
@@ -67,7 +67,7 @@ Components use Tailwind utilities; `style/` holds only what a utility cannot exp
 `token.css` names no colour (**a dark theme is not a different spacing system**); colour files name no
 component; `base.css` and `markdown/` declare no literals (§32). `markdown/` styles stored doc HTML
 (`ui-callout`, `ui-card`, `ui-prose`) that React never renders. `style/index.css` is Tailwind source,
-compiled through [`apps/web/src/style/app.css`](../../../apps/web/src/style/app.css) as
+compiled through [`apps/web/tanstack/src/style/app.css`](../../../apps/web/tanstack/src/style/app.css) as
 `@loadbearing/ui/style.css`; `base.css` and `markdown/` sit in the `components` layer, so a `className`
 utility beats them.
 
@@ -149,13 +149,13 @@ Hand-written: **`Field`** (nothing to take over; Base UI's would force its own c
 element to every portal inside ([Popover](reference/popover.md)). **One scrollbar component**,
 `PageScrollbar`, at the root ([Scrollbar](reference/scrollbar.md)).
 
-**No Storybook.** `apps/web/src/route/(dev)/kitchen-sink.tsx` renders every component in every theme and
+**No Storybook.** `apps/web/tanstack/src/route/(dev)/kitchen-sink.tsx` renders every component in every theme and
 mode — no second build or story files (`Can` renders nothing to show). Component tests (`jsdom`,
 `@testing-library/react`) assert *behaviour*; the route shows *appearance*.
 
 > [!IMPORTANT]
 > **`(dev)` is a route group, not a build condition** — it was once public. The loader throws
-> `notFound()` unless `import.meta.env.DEV` (`apps/web/tests/route/kitchen-sink.spec.ts`). Its English
+> `notFound()` unless `import.meta.env.DEV` (`apps/web/tanstack/tests/route/kitchen-sink.spec.ts`). Its English
 > literal labels stay: a page with no production users needs no `content` namespace.
 
 **Tailwind for styling, Base UI for behaviour, no third-party design system.** Every component carries

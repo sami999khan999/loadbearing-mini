@@ -1,3 +1,4 @@
+export { appRouter } from "./app.router.js";
 export {
   authed,
   base,

@@ -65,7 +65,7 @@ upstream:packages/feature/src/platform/worker-queue.list.tsx
 upstream:packages/feature/src/platform/worker-process.list.tsx
 upstream:packages/feature/src/platform/queue-autoscale.form.tsx
 upstream:packages/feature/src/platform/worker-queues.form.tsx
-upstream:apps/web/src/route/(app)/_authenticated/platform/workers.tsx
+upstream:apps/web/tanstack/src/route/(app)/_authenticated/platform/workers.tsx
 upstream:apps/worker/docs/reference/supervisor.md
 ```
 
@@ -81,7 +81,7 @@ Then merge these by hand; each is a few lines in a file lite already has:
 - **Contract and router:** the worker fleet schemas in `platform.contract.ts`, the six procedures in
   `platform.procedures.ts`, their keys in `packages/contracts/src/catalog/platform.permissions.ts`,
   the seven `platform.queue.*` and `platform.worker.*` actions in `platform.actions.ts`, and the
-  handlers in `apps/web/src/server/orpc/platform.router.ts`.
+  handlers in `packages/api-server/src/router/platform.router.ts`.
 - **Container:** `workerFleet`, `queueControl`, `workerQueueSettings` and the six use cases under
   `platformAdmin`.
 - **Log events:** the six `worker.*` codes in `packages/observability/src/catalog/core.events.ts` and
