@@ -56,12 +56,20 @@ const makeUser = async (name: string): Promise<UserId> => {
   return id;
 };
 
+// Two sends can land in one millisecond, and then only their random ids order them. Every
+// message here gets an instant of its own, so "newest first" has one right answer.
+let lastInstant = 0;
+const nextInstant = (): Date => {
+  lastInstant = Math.max(Date.now(), lastInstant + 1);
+  return new Date(lastInstant);
+};
+
 // The id and the instant come from the caller since `0023`: `save` is a plain insert,
 // and the send dedupe that used to live on a unique index here holds both in Redis.
 const send = (conversationId: ConversationId, from: UserId, body: string) =>
   repository.save({
     id: Uuid.v7() as MessageId,
-    createdAt: new Date(),
+    createdAt: nextInstant(),
     organizationId,
     conversationId,
     authorId: from,
@@ -252,7 +260,7 @@ describe("PgMessageRepository, threads", () => {
     const reply = (body: string) =>
       repository.save({
         id: Uuid.v7() as MessageId,
-        createdAt: new Date(),
+        createdAt: nextInstant(),
         organizationId,
         conversationId: quiet,
         authorId: reader,

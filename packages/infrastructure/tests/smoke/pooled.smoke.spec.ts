@@ -166,10 +166,19 @@ describe("the pooled connection path", () => {
       `);
     }
 
+    // Oldest first, and the seed leaves events of its own: a fixed limit can be spent on
+    // those alone. Half of what waits each, so the two together must reach every probe.
+    const [waiting] = (
+      await pooled.database.client.execute<{ count: string }>(
+        sql`select count(*) from outbox_event where published_at is null`,
+      )
+    ).rows;
+    const limit = Math.ceil(Number(waiting?.count) / 2);
+
     try {
       const claimed: string[][] = [[], []];
       const drain = async (gateway: PgOutboxGateway, into: string[]) => {
-        await gateway.drain(10, async (events) => {
+        await gateway.drain(limit, async (events) => {
           // Slow enough that both claims are open at once: a serial pair would be
           // disjoint whether `SKIP LOCKED` worked or not.
           await new Promise((resolve) => setTimeout(resolve, 300));
@@ -190,7 +199,7 @@ describe("the pooled connection path", () => {
 
       const [a = [], b = []] = claimed;
       expect(a.filter((id) => b.includes(id))).toEqual([]);
-      expect(a.length + b.length).toBeGreaterThan(0);
+      expect(a.length + b.length).toBe(20);
     } finally {
       await pooled.database.client.execute(sql`delete from outbox_event where name = ${name}`);
     }
